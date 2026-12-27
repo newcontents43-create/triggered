@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KS GAMES - Triggered Insaan 3D Life</title>
+  <title>KS GAMES - Triggered Insaan: Pitampura 3D (v1.0)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', system-ui, sans-serif; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff; touch-action: none; overscroll-behavior: none; }
     canvas.webgl { display: block; width: 100vw; height: 100vh; }
 
-    /* 1. KS GAMES GARENA-STYLE SPLASH SCREEN */
+    /* 1. KS GAMES RED & BLACK SPLASH */
     #ksSplash {
       position: fixed; inset: 0; background: #050505; z-index: 100;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -17,195 +17,171 @@
     }
     .ks-logo-box {
       border: 4px solid #e50914; padding: 18px 36px; border-radius: 12px;
-      background: linear-gradient(145deg, #1a0000, #000000);
-      box-shadow: 0 0 40px rgba(229, 9, 20, 0.75), inset 0 0 20px rgba(229, 9, 20, 0.3);
-      animation: ksPulse 1.4s ease-in-out infinite alternate;
-      text-align: center;
+      background: linear-gradient(145deg, #1f0000, #000);
+      box-shadow: 0 0 42px rgba(229, 9, 20, 0.8), inset 0 0 20px rgba(229, 9, 20, 0.3);
+      animation: ksPulse 1.3s ease-in-out infinite alternate; text-align: center;
     }
-    .ks-title {
-      font-size: 42px; font-weight: 900; letter-spacing: 4px; color: #ffffff;
-      text-shadow: 0 0 14px #e50914, 3px 3px 0 #e50914;
-    }
-    .ks-sub {
-      font-size: 12px; letter-spacing: 5px; color: #ff4d4d; font-weight: 800; margin-top: 4px;
-    }
-    @keyframes ksPulse {
-      from { transform: scale(0.96); box-shadow: 0 0 25px rgba(229, 9, 20, 0.5); }
-      to { transform: scale(1.03); box-shadow: 0 0 55px rgba(229, 9, 20, 0.95); }
-    }
+    .ks-title { font-size: 40px; font-weight: 900; letter-spacing: 4px; color: #fff; text-shadow: 0 0 14px #e50914, 3px 3px 0 #e50914; }
+    .ks-sub { font-size: 11px; letter-spacing: 5px; color: #ff4d4d; font-weight: 800; margin-top: 4px; }
+    @keyframes ksPulse { from { transform: scale(0.96); } to { transform: scale(1.03); } }
 
     /* 2. WELCOME SCREEN */
     #welcomeScreen {
       position: fixed; inset: 0; background: radial-gradient(circle at center, #2a0409, #050508);
       z-index: 90; display: none; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px;
+      text-align: center; padding: 22px;
     }
-    .welcome-tag { color: #ff2e63; font-weight: 800; letter-spacing: 3px; font-size: 12px; margin-bottom: 10px; }
-    .welcome-title {
-      font-size: clamp(24px, 5vw, 40px); font-weight: 900; color: #fff;
-      text-transform: uppercase; text-shadow: 0 4px 20px rgba(255, 46, 99, 0.6); margin-bottom: 14px;
-    }
-    .welcome-desc { font-size: 13px; color: #cbd5e1; max-width: 440px; line-height: 1.6; margin-bottom: 24px; }
+    .welcome-tag { color: #ff2e63; font-weight: 800; letter-spacing: 2px; font-size: 11px; margin-bottom: 8px; }
+    .welcome-title { font-size: clamp(22px, 5vw, 38px); font-weight: 900; color: #fff; text-transform: uppercase; text-shadow: 0 4px 20px rgba(255, 46, 99, 0.6); margin-bottom: 12px; }
+    .welcome-desc { font-size: 12px; color: #cbd5e1; max-width: 460px; line-height: 1.6; margin-bottom: 22px; }
     .start-btn {
       background: linear-gradient(135deg, #e50914, #ff4d6d); color: #fff; border: 2px solid #fff;
-      padding: 14px 38px; border-radius: 999px; font-size: 16px; font-weight: 900;
+      padding: 13px 34px; border-radius: 999px; font-size: 15px; font-weight: 900;
       cursor: pointer; box-shadow: 0 6px 24px rgba(229, 9, 20, 0.6);
     }
-    .start-btn:active { transform: scale(0.95); }
+    .ver-badge { margin-top: 14px; font-size: 11px; color: #94a3b8; }
 
-    /* 3. TOP-LEFT GTA MINIMAP */
+    /* IN-GAME AUTO UPDATE MODAL */
+    #updateModal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(8px);
+      z-index: 110; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .upd-card {
+      background: #111827; border: 2px solid #22c55e; border-radius: 16px;
+      padding: 20px; max-width: 340px; width: 100%; text-align: center;
+      box-shadow: 0 0 30px rgba(34,197,94,0.4);
+    }
+    .upd-title { font-size: 18px; font-weight: 900; color: #4ade80; margin-bottom: 8px; }
+    .upd-notes { font-size: 12px; color: #e2e8f0; line-height: 1.5; margin-bottom: 16px; }
+    .upd-btn {
+      width: 100%; background: #22c55e; color: #000; border: none; padding: 12px;
+      border-radius: 10px; font-weight: 900; font-size: 14px; cursor: pointer;
+    }
+
+    /* 3. TOP-LEFT PITAMPURA MINIMAP (TAP TO EXPAND) */
     #minimapWrap {
-      position: fixed; top: 10px; left: 10px; z-index: 20;
+      position: fixed; top: 8px; left: 8px; z-index: 20; cursor: pointer;
       width: 112px; height: 112px; border-radius: 14px; overflow: hidden;
-      border: 2px solid #e50914; background: rgba(8, 12, 22, 0.88);
+      border: 2px solid #e50914; background: rgba(8, 12, 22, 0.9);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
     }
     #minimapCanvas { width: 112px; height: 112px; display: block; }
-    .map-label {
-      position: absolute; bottom: 2px; left: 0; right: 0; text-align: center;
-      font-size: 9px; font-weight: 800; color: #ffd166; background: rgba(0,0,0,0.65);
-    }
+    .map-label { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font-size: 8px; font-weight: 900; color: #ffd166; background: rgba(0,0,0,0.72); }
 
-    /* 4. GTA MISSION & STATS HUD (TOP RIGHT) */
-    #hudRight {
-      position: fixed; top: 10px; right: 10px; z-index: 20;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
-      max-width: calc(100vw - 140px);
+    /* FULL MAP MODAL */
+    #fullMapModal {
+      position: fixed; inset: 0; background: rgba(5, 8, 16, 0.92); backdrop-filter: blur(6px);
+      z-index: 70; display: none; align-items: center; justify-content: center; padding: 16px;
     }
+    .map-card {
+      background: #0f172a; border: 2px solid #e50914; border-radius: 16px;
+      padding: 16px; max-width: 380px; width: 100%; text-align: center;
+    }
+    .map-legend { text-align: left; font-size: 12px; line-height: 1.8; margin: 10px 0 14px; color: #e2e8f0; }
+    .dot-ico { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+
+    /* 4. TOP-RIGHT HUD */
+    #hudRight {
+      position: fixed; top: 8px; right: 8px; z-index: 20;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
+      max-width: calc(100vw - 134px);
+    }
+    .top-row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
     .stats-bar {
-      background: rgba(10, 12, 22, 0.85); border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 10px; padding: 6px 12px; display: flex; gap: 12px;
-      font-size: 12px; font-weight: 800; backdrop-filter: blur(5px);
+      background: rgba(10, 12, 22, 0.86); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px; padding: 5px 9px; display: flex; gap: 9px; font-size: 11px; font-weight: 800;
     }
     .stat-money { color: #22c55e; }
     .stat-subs { color: #ff4d6d; }
+    .mini-btn {
+      background: rgba(15, 23, 42, 0.92); border: 1px solid #38bdf8; color: #38bdf8;
+      padding: 5px 8px; border-radius: 9px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
     .mission-box {
       background: rgba(15, 18, 30, 0.9); border-left: 4px solid #facc15;
-      border-radius: 8px; padding: 7px 11px; font-size: 11px; color: #f8fafc;
-      max-width: 260px; box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      border-radius: 8px; padding: 6px 10px; font-size: 11px; color: #f8fafc; max-width: 260px;
     }
-    .mission-head { color: #facc15; font-weight: 900; font-size: 10px; letter-spacing: 1px; margin-bottom: 2px; }
+    .mission-head { color: #facc15; font-weight: 900; font-size: 9px; letter-spacing: 1px; margin-bottom: 2px; }
 
-    /* MISSION PASSED BANNER */
+    /* MISSION PASSED */
     #missionPassed {
       position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
-      z-index: 50; text-align: center; pointer-events: none; opacity: 0;
-      transition: all 0.35s ease;
+      z-index: 50; text-align: center; pointer-events: none; opacity: 0; transition: all 0.35s ease;
     }
     #missionPassed.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    .mp-title {
-      font-size: 32px; font-weight: 900; color: #facc15;
-      text-shadow: 0 4px 18px rgba(0,0,0,0.9), 0 0 15px rgba(250,204,21,0.6);
-    }
-    .mp-sub { font-size: 15px; font-weight: 800; color: #4ade80; text-shadow: 0 2px 8px #000; }
+    .mp-title { font-size: 30px; font-weight: 900; color: #facc15; text-shadow: 0 4px 18px #000; }
+    .mp-sub { font-size: 14px; font-weight: 800; color: #4ade80; text-shadow: 0 2px 8px #000; }
 
-    /* TOAST DIALOGUE */
+    /* TOAST */
     #toast {
-      position: fixed; bottom: 145px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 142px; left: 50%; transform: translateX(-50%);
       background: rgba(8, 12, 22, 0.92); border: 1px solid #08d9d6;
-      padding: 8px 14px; border-radius: 10px; font-size: 12px; text-align: center;
-      max-width: 86vw; z-index: 25; pointer-events: none;
+      padding: 7px 14px; border-radius: 10px; font-size: 11px; text-align: center;
+      max-width: 88vw; z-index: 25; pointer-events: none;
     }
 
-    /* MOBILE CONTROLS */
+    /* CONTROLS */
     #joystickZone {
-      position: fixed; bottom: 18px; left: 18px; width: 110px; height: 110px;
+      position: fixed; bottom: 16px; left: 16px; width: 108px; height: 108px;
       border-radius: 50%; background: rgba(255,255,255,0.12);
       border: 2px solid rgba(255,255,255,0.28); z-index: 22;
       display: flex; align-items: center; justify-content: center;
     }
     #joystickKnob {
       width: 44px; height: 44px; border-radius: 50%;
-      background: rgba(229, 9, 20, 0.88); box-shadow: 0 0 12px rgba(229,9,20,0.65);
-      pointer-events: none;
+      background: rgba(229, 9, 20, 0.88); box-shadow: 0 0 12px rgba(229,9,20,0.65); pointer-events: none;
     }
-
-    .right-controls {
-      position: fixed; bottom: 20px; right: 18px; z-index: 22;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
-    }
+    .right-controls { position: fixed; bottom: 18px; right: 16px; z-index: 22; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     .phone-btn {
-      width: 56px; height: 56px; border-radius: 50%;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      border: 2px solid #08d9d6; color: #fff; font-weight: 900; font-size: 11px;
-      cursor: pointer; box-shadow: 0 4px 16px rgba(8,217,214,0.4);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 2px solid #08d9d6; color: #fff; font-weight: 900; font-size: 10px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    .phone-btn:active { transform: scale(0.92); }
     #interactBtn {
-      background: linear-gradient(135deg, #e50914, #ff6b35); color: #fff;
-      border: 2px solid #fff; padding: 12px 18px; border-radius: 999px;
-      font-weight: 900; font-size: 12px; cursor: pointer; display: none;
-      box-shadow: 0 6px 18px rgba(229,9,20,0.55);
+      background: linear-gradient(135deg, #e50914, #ff6b35); color: #fff; border: 2px solid #fff;
+      padding: 11px 16px; border-radius: 999px; font-weight: 900; font-size: 11px; cursor: pointer; display: none;
     }
-    #dismountBtn {
-      background: #f59e0b; color: #000; border: 2px solid #fff;
-      padding: 10px 16px; border-radius: 999px; font-weight: 900; font-size: 12px;
-      cursor: pointer; display: none;
-    }
-
-    /* 5. FIRST PHONE SMARTPHONE UI */
-    #phoneModal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(6px); z-index: 60; display: none;
-      align-items: center; justify-content: center; padding: 12px;
-    }
-    .phone-frame {
-      width: 290px; height: 500px; max-height: 92vh;
-      background: #0a0a0f; border: 6px solid #27272a; border-radius: 30px;
-      overflow: hidden; display: flex; flex-direction: column; position: relative;
-      box-shadow: 0 0 35px rgba(229, 9, 20, 0.45);
-    }
-    .phone-notch {
-      height: 22px; background: #000; display: flex; justify-content: space-between;
-      align-items: center; padding: 0 14px; font-size: 10px; color: #cbd5e1;
-    }
-    /* Favourite Wallpaper Background */
-    .phone-screen {
-      flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column;
-      background: radial-gradient(circle at 20% 20%, #e50914 0%, #3b0764 45%, #090d16 100%);
-      position: relative;
-    }
-    .wallpaper-badge {
-      text-align: center; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 12px; padding: 10px; margin-bottom: 12px;
-    }
-    .wp-time { font-size: 26px; font-weight: 900; letter-spacing: 1px; }
-    .wp-quote { font-size: 10px; color: #ffd166; margin-top: 2px; }
-
-    .app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .app-tile {
-      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 14px; padding: 12px 8px; text-align: center; cursor: pointer;
-      color: #fff; font-weight: 800; font-size: 12px;
-    }
-    .app-tile:active { background: #e50914; }
-    .app-sub { font-size: 10px; color: #94a3b8; font-weight: 600; margin-top: 3px; }
-
-    .phone-subview { display: none; flex-direction: column; gap: 8px; }
-    .contact-card {
-      background: rgba(10, 14, 26, 0.9); border: 1px solid #08d9d6;
-      border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; align-items: center;
-    }
-    .c-name { font-size: 13px; font-weight: 800; }
-    .c-num { font-size: 10px; color: #94a3b8; }
-    .call-btn {
-      background: #22c55e; color: #000; border: none; padding: 7px 12px;
+    .cycle-row { display: none; gap: 6px; }
+    .cyc-btn {
+      background: #f59e0b; color: #000; border: 2px solid #fff; padding: 8px 12px;
       border-radius: 999px; font-weight: 900; font-size: 11px; cursor: pointer;
     }
-    .call-banner {
-      background: #064e3b; border: 1px solid #34d399; border-radius: 12px;
-      padding: 10px; font-size: 11px; line-height: 1.4; display: none;
+
+    /* FIRST PHONE UI */
+    #phoneModal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(6px);
+      z-index: 60; display: none; align-items: center; justify-content: center; padding: 12px;
     }
-    .phone-close {
-      background: #18181b; color: #fff; border: none; border-top: 1px solid #333;
-      padding: 10px; font-weight: 800; font-size: 12px; cursor: pointer;
+    .phone-frame {
+      width: 290px; height: 500px; max-height: 92vh; background: #0a0a0f;
+      border: 6px solid #27272a; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column;
     }
+    .phone-notch { height: 22px; background: #000; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; font-size: 10px; color: #cbd5e1; }
+    .phone-screen {
+      flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column;
+      background: radial-gradient(circle at 20% 20%, #e50914 0%, #3b0764 45%, #090d16 100%);
+    }
+    .wallpaper-badge { text-align: center; background: rgba(0,0,0,0.58); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+    .wp-time { font-size: 24px; font-weight: 900; }
+    .wp-quote { font-size: 10px; color: #ffd166; margin-top: 2px; }
+    .app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .app-tile {
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; color: #fff; font-weight: 800; font-size: 11px;
+    }
+    .app-sub { font-size: 9px; color: #94a3b8; font-weight: 600; margin-top: 2px; }
+    .phone-subview { display: none; flex-direction: column; gap: 7px; }
+    .contact-card { background: rgba(10, 14, 26, 0.92); border: 1px solid #08d9d6; border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; }
+    .c-name { font-size: 12px; font-weight: 800; }
+    .c-num { font-size: 9px; color: #94a3b8; }
+    .call-btn { background: #22c55e; color: #000; border: none; padding: 6px 11px; border-radius: 999px; font-weight: 900; font-size: 10px; cursor: pointer; }
+    .call-banner { background: #064e3b; border: 1px solid #34d399; border-radius: 10px; padding: 9px; font-size: 11px; line-height: 1.4; display: none; }
+    .phone-close { background: #18181b; color: #fff; border: none; border-top: 1px solid #333; padding: 10px; font-weight: 800; font-size: 11px; cursor: pointer; }
   </style>
 </head>
 <body>
 
-  <!-- 1. KS GAMES RED & BLACK SPLASH -->
+  <!-- 1. KS GAMES SPLASH -->
   <div id="ksSplash">
     <div class="ks-logo-box">
       <div class="ks-title">KS GAMES</div>
@@ -215,45 +191,78 @@
 
   <!-- 2. WELCOME SCREEN -->
   <div id="welcomeScreen">
-    <div class="welcome-tag">KS GAMES ORIGINAL 3D SIMULATOR</div>
+    <div class="welcome-tag">CHAPTER 1: PITAMPURA ERA (1995 - 2018)</div>
     <div class="welcome-title">Welcome to the Triggered Insaan Life</div>
     <div class="welcome-desc">
-      Unke pehle ghar, Delhi ki gali, 4 saal ki IIIT Delhi engineering, 9-to-5 job, first cycle, first phone aur pehle fan meet-up tak ka poora emotional safar!
+      Asli 1995 Pitampura (No Metro!) — Chitrakoot Apartments, Pitampura TV Tower, Maurya Enclave Market, DDA Park, IIIT Delhi Hostel aur ₹15 Lakh job chhod kar YouTube ki shuruat. (Gurugram Mansion & Wedding aage ke live updates mein aayenge!)
     </div>
-    <button class="start-btn" id="enterGameBtn">PLAY LIFE STORY</button>
+    <button class="start-btn" id="enterGameBtn">PLAY REALISTIC 3D</button>
+    <div class="ver-badge" id="verText">Version 1.0 • Auto-Update Ready</div>
   </div>
 
-  <!-- 3. TOP-LEFT GTA MINIMAP -->
-  <div id="minimapWrap">
+  <!-- AUTO UPDATE POPUP (NO UNINSTALL NEEDED) -->
+  <div id="updateModal">
+    <div class="upd-card">
+      <div class="upd-title" id="updTitle">New Update Available!</div>
+      <div class="upd-notes" id="updNotes">Naya chapter aur features add ho gaye hain. Bina game delete kiye abhi update karein!</div>
+      <button class="upd-btn" id="doUpdateBtn">UPDATE NOW (1-TAP)</button>
+    </div>
+  </div>
+
+  <!-- 3. TOP-LEFT MINIMAP (TAP FOR FULL MAP) -->
+  <div id="minimapWrap" title="Tap for Full Map">
     <canvas id="minimapCanvas" width="112" height="112"></canvas>
-    <div class="map-label">DELHI GALI MAP</div>
+    <div class="map-label">TAP: PITAMPURA MAP</div>
   </div>
 
-  <!-- 4. TOP-RIGHT HUD & GTA MISSION -->
+  <!-- FULL MAP MODAL -->
+  <div id="fullMapModal">
+    <div class="map-card">
+      <div class="upd-title" style="color:#ffd166;">PITAMPURA 1995-2018 MAP</div>
+      <div class="map-legend">
+        <div><span class="dot-ico" style="background:#22c55e;"></span><strong>Chitrakoot Apartments</strong> (First Ghar)</div>
+        <div><span class="dot-ico" style="background:#ef4444;"></span><strong>Pitampura TV Tower</strong> (1988 Landmark)</div>
+        <div><span class="dot-ico" style="background:#eab308;"></span><strong>Maurya Enclave Market</strong> (Shops & Chai)</div>
+        <div><span class="dot-ico" style="background:#10b981;"></span><strong>DDA Park</strong> (Walk & First Meet-up)</div>
+        <div><span class="dot-ico" style="background:#3b82f6;"></span><strong>IIIT Delhi Hostel</strong> (4 Yrs B.Tech ECE)</div>
+        <div><span class="dot-ico" style="background:#f97316;"></span><strong>₹15L Placement Office</strong> (Corporate Job)</div>
+      </div>
+      <button class="upd-btn" style="background:#e50914; color:#fff;" id="closeFullMapBtn">MAP BAND KAREIN</button>
+    </div>
+  </div>
+
+  <!-- 4. TOP-RIGHT HUD -->
   <div id="hudRight">
-    <div class="stats-bar">
-      <span class="stat-money" id="moneyTxt">Rs. 500</span>
-      <span class="stat-subs" id="subsTxt">Subs: 0</span>
+    <div class="top-row">
+      <button class="mini-btn" id="weatherBtn">AUTO: DAY</button>
+      <button class="mini-btn" id="soundBtn">SFX: ON</button>
+      <div class="stats-bar">
+        <span class="stat-money" id="moneyTxt">Rs. 500</span>
+        <span class="stat-subs" id="subsTxt">Subs: 0</span>
+      </div>
     </div>
     <div class="mission-box">
       <div class="mission-head" id="missionTitle">MISSION 1 / 6</div>
-      <div id="missionDesc">Mummy ji aur Papa ji ke pair chhukar Good Morning bolo!</div>
+      <div id="missionDesc">Chitrakoot Apartments mein Mummy ji, Papa ji aur Prerna Didi se milo!</div>
     </div>
   </div>
 
-  <!-- MISSION PASSED BANNER -->
+  <!-- MISSION PASSED -->
   <div id="missionPassed">
     <div class="mp-title">MISSION PASSED!</div>
     <div class="mp-sub" id="mpReward">+Rs. 500 Saved</div>
   </div>
 
-  <!-- DIALOGUE TOAST -->
-  <div id="toast">First Ghar mein subah ho gayi hai! Mummy ji aur Papa ji se milo.</div>
+  <!-- TOAST -->
+  <div id="toast">Chitrakoot Apartments, Pitampura mein subah ho gayi hai!</div>
 
   <!-- CONTROLS -->
   <div id="joystickZone"><div id="joystickKnob"></div></div>
   <div class="right-controls">
-    <button id="dismountBtn">CYCLE SE UTRO</button>
+    <div class="cycle-row" id="cycleControls">
+      <button class="cyc-btn" id="bellBtn">BELL</button>
+      <button class="cyc-btn" id="dismountBtn">UTRO</button>
+    </div>
     <button id="interactBtn">INTERACT</button>
     <button class="phone-btn" id="openPhoneBtn">FIRST<br>PHONE</button>
   </div>
@@ -261,73 +270,61 @@
   <!-- 5. FIRST PHONE MODAL -->
   <div id="phoneModal">
     <div class="phone-frame">
-      <div class="phone-notch"><span>4G Jio</span><span>First Phone</span><span>86%</span></div>
+      <div class="phone-notch"><span>Pitampura</span><span>v1.0</span><span>89%</span></div>
       <div class="phone-screen">
-        <!-- Home View -->
         <div id="phoneHome">
           <div class="wallpaper-badge">
-            <div class="wp-time">08:30 AM</div>
-            <div class="wp-quote">Fav Wallpaper: "Never Give Up - Roast & Smile"</div>
+            <div class="wp-time" id="phoneClock">08:00</div>
+            <div class="wp-quote">Fav Wallpaper: "Pitampura to YouTube Dream"</div>
           </div>
           <div class="app-grid">
-            <div class="app-tile" onclick="openPhoneTab('contacts')">CONTACTS<div class="app-sub">Mummy, Papa, Bhai</div></div>
-            <div class="app-tile" onclick="openPhoneTab('youtube')">YOUTUBE<div class="app-sub">Record & Upload</div></div>
+            <div class="app-tile" onclick="openPhoneTab('contacts')">CONTACTS<div class="app-sub">Mummy, Papa, Didi, Bhai</div></div>
+            <div class="app-tile" onclick="openPhoneTab('youtube')">YOUTUBE<div class="app-sub">Yes-Yes-Bhai -> TI</div></div>
             <div class="app-tile" onclick="openPhoneTab('bank')">MONEY SAVE<div class="app-sub" id="phoneBankTxt">Rs. 500</div></div>
-            <div class="app-tile" onclick="openPhoneTab('missions')">MISSIONS<div class="app-sub">GTA Story Guide</div></div>
+            <div class="app-tile" onclick="openPhoneTab('missions')">MISSIONS<div class="app-sub">Chapter 1 Guide</div></div>
           </div>
         </div>
 
-        <!-- Contacts View -->
         <div id="tabContacts" class="phone-subview">
-          <div class="contact-card">
-            <div><div class="c-name">Mummy Ji (Housewife)</div><div class="c-num">+91 98100-XXXXX</div></div>
-            <button class="call-btn" onclick="callFamily('mummy')">CALL</button>
-          </div>
-          <div class="contact-card">
-            <div><div class="c-name">Papa Ji (Office)</div><div class="c-num">+91 98111-XXXXX</div></div>
-            <button class="call-btn" onclick="callFamily('papa')">CALL</button>
-          </div>
-          <div class="contact-card">
-            <div><div class="c-name">Abhishek (Bhai)</div><div class="c-num">+91 98122-XXXXX</div></div>
-            <button class="call-btn" onclick="callFamily('bhai')">CALL</button>
-          </div>
+          <div class="contact-card"><div><div class="c-name">Mummy Ji (Homemaker)</div><div class="c-num">+91 98100-XXXXX</div></div><button class="call-btn" onclick="callFamily('mummy')">CALL</button></div>
+          <div class="contact-card"><div><div class="c-name">Papa Ji (Businessman)</div><div class="c-num">+91 98111-XXXXX</div></div><button class="call-btn" onclick="callFamily('papa')">CALL</button></div>
+          <div class="contact-card"><div><div class="c-name">Prerna Didi (Sister)</div><div class="c-num">+91 98133-XXXXX</div></div><button class="call-btn" onclick="callFamily('didi')">CALL</button></div>
+          <div class="contact-card"><div><div class="c-name">Abhishek (Bhai)</div><div class="c-num">+91 98122-XXXXX</div></div><button class="call-btn" onclick="callFamily('bhai')">CALL</button></div>
           <div class="call-banner" id="callBanner"></div>
           <button class="app-tile" onclick="openPhoneTab('home')">Back to Home</button>
         </div>
 
-        <!-- YouTube View -->
         <div id="tabYoutube" class="phone-subview">
           <div class="wallpaper-badge">
-            <div class="c-name">Triggered Insaan Channel</div>
+            <div class="c-name" id="ytNameTxt">Channel: Yes-Yes-Bhai (2014)</div>
             <div class="wp-quote" id="ytStatsTxt">Subs: 0 | Gear: First Phone</div>
           </div>
-          <button class="app-tile" onclick="shootUploadVideo('First Clean Roast')">Shoot & Upload Roast Video</button>
-          <button class="app-tile" onclick="shootUploadVideo('College Storytime')">Shoot Storytime Video</button>
+          <button class="app-tile" onclick="shootUploadVideo('Early Gaming (Dota 2)')">Upload Early Gaming Video</button>
+          <button class="app-tile" onclick="shootUploadVideo('First Clean Roast')">Upload Triggered Insaan Roast</button>
           <button class="app-tile" onclick="openPhoneTab('home')">Back to Home</button>
         </div>
 
-        <!-- Bank / Money Save View -->
         <div id="tabBank" class="phone-subview">
           <div class="wallpaper-badge">
             <div class="c-name">Total Saved Money</div>
             <div class="wp-time" id="bankBalanceBig" style="color:#4ade80;">Rs. 500</div>
-            <div class="wp-quote">Job aur YouTube se paise save karo!</div>
+            <div class="wp-quote">Aage ke Updates ke liye paise save karo!</div>
           </div>
-          <button class="app-tile" id="buyMicBtn" onclick="buyGear('mic', 2000)">Buy Boya Mic (Rs. 2,000)<div class="app-sub">2x Faster Subs!</div></button>
-          <button class="app-tile" id="buyLapBtn" onclick="buyGear('laptop', 8000)">Buy Editing Laptop (Rs. 8,000)<div class="app-sub">5x Viral Boost!</div></button>
+          <button class="app-tile" id="buyMicBtn" onclick="buyGear('mic', 2000)">Buy Boya Mic (Rs. 2,000)<div class="app-sub">2x Faster Growth</div></button>
+          <button class="app-tile" id="buyLapBtn" onclick="buyGear('laptop', 8000)">Buy Editing Laptop (Rs. 8,000)<div class="app-sub">5x Viral Boost</div></button>
           <button class="app-tile" onclick="openPhoneTab('home')">Back to Home</button>
         </div>
 
-        <!-- Missions List View -->
         <div id="tabMissions" class="phone-subview">
-          <div class="wallpaper-badge" style="text-align:left; font-size:11px; line-height:1.5;">
-            <strong>GTA Life Story Missions:</strong><br>
-            1. Mummy & Papa ke pair chhuo<br>
-            2. Cycle se IIIT College jao<br>
-            3. 9-to-5 Job karke paise save karo<br>
-            4. First Phone se pehli video upload karo<br>
-            5. Phone par Family ko call karo<br>
-            6. Park mein First Fan Meet-up karo!
+          <div class="wallpaper-badge" style="text-align:left; font-size:10px; line-height:1.5;">
+            <strong>Chapter 1: Pitampura Era (6 Missions)</strong><br>
+            1. Chitrakoot Apt mein Family se milo<br>
+            2. Maurya Enclave Market mein Chai/Snacks lo<br>
+            3. First Cycle se IIIT Delhi Hostel jao<br>
+            4. ₹15L Job chhod kar YouTube chuno<br>
+            5. First Phone se Video Upload & Family Call<br>
+            6. DDA Park mein First Fan Meet-up karo!<br>
+            <em>(Next Update v1.1: Gurugram Mansion & Wedding!)</em>
           </div>
           <button class="app-tile" onclick="openPhoneTab('home')">Back to Home</button>
         </div>
@@ -338,220 +335,380 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // --- SPLASH & WELCOME FLOW ---
+    // --- LIVE IN-GAME UPDATE CHECKER (NO REINSTALL NEEDED) ---
+    const CURRENT_VERSION = "1.0";
+    async function checkLiveUpdate() {
+      try {
+        const res = await fetch('./version.json?nocache=' + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.version && data.version !== CURRENT_VERSION) {
+          document.getElementById('updTitle').textContent = `Update v${data.version} Available!`;
+          document.getElementById('updNotes').textContent = data.notes || "Naya chapter aur realistic features add ho gaye hain!";
+          document.getElementById('updateModal').style.display = 'flex';
+        }
+      } catch (e) { /* Offline or no version.json yet */ }
+    }
+    document.getElementById('doUpdateBtn').addEventListener('click', () => {
+      if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+      window.location.href = window.location.pathname + '?v=' + Date.now();
+    });
+
+    // --- SPLASH FLOW ---
     setTimeout(() => {
       const sp = document.getElementById('ksSplash');
       sp.style.opacity = '0';
       setTimeout(() => {
         sp.style.display = 'none';
         document.getElementById('welcomeScreen').style.display = 'flex';
+        checkLiveUpdate();
       }, 600);
-    }, 2200);
+    }, 1900);
 
-    // --- SOUND & VOICE ENGINE ---
-    let audioCtx = null;
-    function playTone(freq, dur = 0.15, type = 'sine') {
+    // --- REALISTIC PROCEDURAL SOUND ENGINE (RAIN, FOOTSTEPS, BELL, BIRDS) ---
+    let audioCtx = null, sfxEnabled = true;
+    let rainGain = null, stepTimer = 0, ambientTimer = 0;
+
+    function initAudio() {
+      if (audioCtx) return;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        // Continuous Filtered Rain Noise
+        const bufSize = audioCtx.sampleRate * 2;
+        const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const out = noiseBuf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          out[i] = (lastOut + 0.04 * white) / 1.04;
+          lastOut = out[i];
+          out[i] *= 2.2;
+        }
+        const rainSrc = audioCtx.createBufferSource();
+        rainSrc.buffer = noiseBuf; rainSrc.loop = true;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass'; filter.frequency.value = 1100;
+        rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0;
+        rainSrc.connect(filter); filter.connect(rainGain); rainGain.connect(audioCtx.destination);
+        rainSrc.start();
+      } catch (e) {}
+    }
+
+    function playTone(freq, dur = 0.14, type = 'sine', vol = 0.1) {
+      if (!sfxEnabled || !audioCtx) return;
+      try {
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.type = type; o.frequency.value = freq;
-        g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
         g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
         o.connect(g); g.connect(audioCtx.destination);
         o.start(); o.stop(audioCtx.currentTime + dur);
       } catch (e) {}
     }
 
+    function playFootstep() {
+      playTone(90 + Math.random() * 25, 0.055, 'triangle', 0.06);
+    }
+
+    function playCycleBell() {
+      playTone(1350, 0.12, 'sine', 0.14);
+      setTimeout(() => playTone(1650, 0.22, 'sine', 0.14), 90);
+    }
+
+    function playBirdChirp() {
+      if (!sfxEnabled || !audioCtx) return;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(2200, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(3400, audioCtx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.03, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.12);
+    }
+
     function speakVoice(text) {
+      if (!sfxEnabled) return;
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'hi-IN'; u.rate = 1.0; u.pitch = 1.0;
+          u.lang = 'hi-IN'; u.rate = 1.0;
           window.speechSynthesis.speak(u);
         }
       } catch (e) {}
     }
 
-    // --- GAME STATE & MISSIONS ---
-    let money = 500;
-    let subs = 0;
-    let hasMic = false, hasLaptop = false;
-    let touchedMummy = false, touchedPapa = false;
-    let missionStep = 1; // 1 to 6, 7 = Free Roam Legend
-    let isRidingCycle = false;
-    let isUIBlocking = true;
-    let currentTarget = null;
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      sfxEnabled = !sfxEnabled;
+      e.target.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+      if (!sfxEnabled && rainGain) rainGain.gain.value = 0;
+    });
 
-    const MISSIONS = {
-      1: { title: 'MISSION 1 / 6: MORNING SANSKAR', desc: 'First Ghar mein Mummy ji aur Papa ji ke pair chhukar Good Morning bolo!', target: { x: 0, z: 22 } },
-      2: { title: 'MISSION 2 / 6: 4 SAAL B.TECH', desc: 'Bahar gali mein apni First Cycle lo aur IIIT Delhi College (Blue on Map) jao!', target: { x: -24, z: -6 } },
-      3: { title: 'MISSION 3 / 6: 9-TO-5 JOB & SAVINGS', desc: '9-to-5 Office (Orange on Map) jao aur apni pehli salary save karo!', target: { x: 24, z: -6 } },
-      4: { title: 'MISSION 4 / 6: FIRST VIDEO', desc: 'Apna FIRST PHONE kholo aur YouTube par pehli video shoot & upload karo!', target: { x: 0, z: 20 } },
-      5: { title: 'MISSION 5 / 6: FAMILY SUPPORT CALL', desc: 'First Phone ke Contacts mein jakar Mummy, Papa ya Bhai ko call karo!', target: { x: 0, z: 20 } },
-      6: { title: 'MISSION 6 / 6: FIRST FAN MEET-UP', desc: 'Viral ho gaye! Meet-up Park (Pink on Map) jakar apne pehle fans se milo!', target: { x: 0, z: -24 } },
-      7: { title: 'FREE ROAM LEGEND MODE', desc: 'Saare Missions Complete! Gali ghoomo, paise save karo aur 10M+ tak pahuncho!', target: null }
-    };
-
-    function completeMission(nextStep, rewardRs, rewardSubs, msg) {
-      if (missionStep >= nextStep) return;
-      missionStep = nextStep;
-      money += rewardRs;
-      subs += rewardSubs;
-      playTone(523, 0.15, 'triangle');
-      setTimeout(() => playTone(659, 0.15, 'triangle'), 140);
-      setTimeout(() => playTone(784, 0.35, 'triangle'), 280);
-
-      const mp = document.getElementById('missionPassed');
-      document.getElementById('mpReward').textContent = `+Rs. ${rewardRs} Saved` + (rewardSubs ? ` | +${rewardSubs} Subs` : '');
-      mp.classList.add('show');
-      setTimeout(() => mp.classList.remove('show'), 2600);
-
-      showToast(msg);
-      updateHUD();
+    // --- PROCEDURAL TEXTURES FOR REALISTIC 3D GRAPHICS ---
+    function makeBuildingTexture(baseColor, winColor) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseColor; ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = winColor;
+      for (let y = 24; y < 230; y += 54) {
+        for (let x = 22; x < 230; x += 58) {
+          ctx.fillRect(x, y, 32, 34);
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(x, y, 32, 34);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
     }
 
-    // --- THREE.JS OPEN-WORLD 3D DELHI GALI ---
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x87ceeb); // Realistic Morning Delhi Sky
-    scene.fog = new THREE.Fog(0x87ceeb, 28, 72);
+    function makeRoadTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1f2937'; ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = '#e2e8f0';
+      for (let y = 10; y < 256; y += 64) ctx.fillRect(122, y, 12, 34);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 10);
+      return tex;
+    }
 
-    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 1.65, 25);
+    // --- GAME STATE & MISSIONS (CHAPTER 1: PITAMPURA ONLY) ---
+    let money = 500, subs = 0, hasMic = false, hasLaptop = false;
+    let metMummy = false, metPapa = false, metDidi = false;
+    let missionStep = 1, isRidingCycle = false, isUIBlocking = true, currentTarget = null;
+
+    const MISSIONS = {
+      1: { title: 'MISSION 1 / 6: CHITRAKOOT APT', desc: 'Mummy ji, Papa ji ke pair chhuo aur Prerna Didi se milo!', target: { x: 0, z: 23.5 } },
+      2: { title: 'MISSION 2 / 6: MAURYA ENCLAVE MARKET', desc: 'Pitampura Market (Yellow) jakar Chai/Momos lo aur energy badhao!', target: { x: 18, z: 14 } },
+      3: { title: 'MISSION 3 / 6: IIIT DELHI HOSTEL', desc: 'First Cycle lo aur IIIT Delhi Hostel (Blue on Map) jao!', target: { x: -25, z: -8 } },
+      4: { title: 'MISSION 4 / 6: ₹15L PLACEMENT OFFICE', desc: 'Office (Orange) jao aur ₹15 Lakh job chhod kar YouTube chuno!', target: { x: 25, z: -8 } },
+      5: { title: 'MISSION 5 / 6: FIRST VIDEO & CALL', desc: 'FIRST PHONE kholo: Pehli video upload karo aur Family ko call karo!', target: { x: 0, z: 22 } },
+      6: { title: 'MISSION 6 / 6: DDA PARK FIRST MEET-UP', desc: 'Pitampura DDA Park (Green) jakar apne pehle fans se milo!', target: { x: 0, z: -24 } },
+      7: { title: 'CHAPTER 1 COMPLETE! (FREE ROAM)', desc: 'Pitampura Era pura! Paise save karo—Gurugram Mansion & Wedding v1.1 mein aayenge!', target: null }
+    };
+
+    let uploadedFirstVid = false, calledFamily = false;
+
+    function completeMission(nextStep, rRs, rSubs, msg) {
+      if (missionStep >= nextStep) return;
+      missionStep = nextStep; money += rRs; subs += rSubs;
+      playTone(523, 0.14, 'triangle', 0.15);
+      setTimeout(() => playTone(659, 0.14, 'triangle', 0.15), 130);
+      setTimeout(() => playTone(784, 0.3, 'triangle', 0.15), 260);
+      const mp = document.getElementById('missionPassed');
+      document.getElementById('mpReward').textContent = `+Rs. ${rRs.toLocaleString('en-IN')}` + (rSubs ? ` | +${fmt(rSubs)} Subs` : '');
+      mp.classList.add('show');
+      setTimeout(() => mp.classList.remove('show'), 2500);
+      showToast(msg); updateHUD();
+    }
+
+    // --- THREE.JS 3D PITAMPURA WORLD ---
+    const scene = new THREE.Scene();
+    const skyColor = new THREE.Color(0x87ceeb);
+    scene.background = skyColor;
+    scene.fog = new THREE.Fog(0x87ceeb, 26, 82);
+
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(0, 1.65, 26.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.35));
     renderer.domElement.className = 'webgl';
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-    const sun = new THREE.DirectionalLight(0xfff7ed, 0.9);
-    sun.position.set(18, 30, 15);
-    scene.add(sun);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambientLight);
+    const sunLight = new THREE.DirectionalLight(0xfff7ed, 0.95);
+    scene.add(sunLight);
+
+    // Sun, Moon, Stars & Rain
+    const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(2.6, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+    scene.add(sunMesh);
+    const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(1.8, 16, 16), new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }));
+    scene.add(moonMesh);
+
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = [];
+    for (let i = 0; i < 220; i++) starPos.push((Math.random() - 0.5) * 160, 28 + Math.random() * 45, (Math.random() - 0.5) * 160);
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.45, transparent: true, opacity: 0 }));
+    scene.add(stars);
+
+    const rainCount = 650;
+    const rainGeo = new THREE.BufferGeometry();
+    const rainPos = new Float32Array(rainCount * 3);
+    for (let i = 0; i < rainCount; i++) {
+      rainPos[i * 3] = (Math.random() - 0.5) * 76;
+      rainPos[i * 3 + 1] = Math.random() * 28;
+      rainPos[i * 3 + 2] = (Math.random() - 0.5) * 76;
+    }
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+    const rainSystem = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.22, transparent: true, opacity: 0.8 }));
+    rainSystem.visible = false;
+    scene.add(rainSystem);
+
+    let weatherMode = 0, timeOfDay = 0.28, isRaining = false;
+    document.getElementById('weatherBtn').addEventListener('click', (e) => {
+      weatherMode = (weatherMode + 1) % 4;
+      const names = ['AUTO: DAY', 'SUNNY', 'RAIN', 'NIGHT'];
+      e.target.textContent = names[weatherMode];
+      if (weatherMode === 1) { timeOfDay = 0.4; isRaining = false; }
+      else if (weatherMode === 2) { timeOfDay = 0.46; isRaining = true; showToast('Pitampura mein tez baarish aur hawa!'); }
+      else if (weatherMode === 3) { timeOfDay = 0.92; isRaining = false; showToast('Raat ho gayi! Galiyon ki Street Lights & TV Tower light ON!'); }
+    });
 
     function makeLabel(text, bg = '#0f172a', border = '#facc15') {
-      const c = document.createElement('canvas'); c.width = 360; c.height = 74;
+      const c = document.createElement('canvas'); c.width = 400; c.height = 74;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 360, 74);
-      ctx.strokeStyle = border; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 356, 70);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(text, 180, 46);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 400, 74);
+      ctx.strokeStyle = border; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 396, 70);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(text, 200, 46);
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
-      sp.scale.set(2.4, 0.5, 1);
+      sp.scale.set(2.5, 0.48, 1);
       return sp;
     }
 
-    // Ground & Delhi Gali Roads
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), new THREE.MeshStandardMaterial({ color: 0x4b5563 }));
+    // Ground & Textured Delhi Roads
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: 0x3b4d3e, roughness: 0.92 }));
     ground.rotation.x = -Math.PI / 2; scene.add(ground);
 
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1f2937 });
-    const mainRoad = new THREE.Mesh(new THREE.PlaneGeometry(80, 7), roadMat);
-    mainRoad.rotation.x = -Math.PI / 2; mainRoad.position.set(0, 0.02, 5); scene.add(mainRoad);
-    const crossRoad = new THREE.Mesh(new THREE.PlaneGeometry(7, 50), roadMat);
+    const roadTex = makeRoadTexture();
+    const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.7 });
+    const crossRoad = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 68), roadMat);
     crossRoad.rotation.x = -Math.PI / 2; crossRoad.position.set(0, 0.02, -5); scene.add(crossRoad);
+    const mainRoad = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 86), roadMat);
+    mainRoad.rotation.x = -Math.PI / 2; mainRoad.rotation.z = Math.PI / 2; mainRoad.position.set(0, 0.03, 7); scene.add(mainRoad);
 
-    // Helper: Simple 3D Human NPC
+    // Street Lights
+    const streetBulbs = [];
+    const nightLight1 = new THREE.PointLight(0xffb703, 0, 28); nightLight1.position.set(0, 5.5, 11); scene.add(nightLight1);
+    const nightLight2 = new THREE.PointLight(0xffb703, 0, 28); nightLight2.position.set(0, 5.5, -16); scene.add(nightLight2);
+
+    function addStreetLight(x, z) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 4.6, 6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      pole.position.set(x, 2.3, z); scene.add(pole);
+      const bMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, emissive: 0xffb703, emissiveIntensity: 0 });
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), bMat);
+      bulb.position.set(x, 4.65, z); scene.add(bulb);
+      streetBulbs.push(bMat);
+    }
+    addStreetLight(-6, 11.5); addStreetLight(6, 11.5); addStreetLight(-18, 11.5); addStreetLight(18, 11.5);
+    addStreetLight(-5, -5); addStreetLight(5, -5); addStreetLight(-5, -19); addStreetLight(5, -19);
+
+    // Swaying Trees
+    const swayingTrees = [];
+    function addTree(x, z) {
+      const root = new THREE.Group(); root.position.set(x, 0, z);
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 2.3, 7), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      tr.position.y = 1.15; root.add(tr);
+      const canopy = new THREE.Group(); canopy.position.y = 2.2;
+      const l1 = new THREE.Mesh(new THREE.SphereGeometry(1.25, 10, 10), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+      l1.position.y = 0.7; canopy.add(l1);
+      const l2 = new THREE.Mesh(new THREE.SphereGeometry(0.88, 8, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+      l2.position.set(0.55, 1.2, 0.3); canopy.add(l2);
+      root.add(canopy); scene.add(root);
+      swayingTrees.push({ canopy, phase: Math.random() * Math.PI * 2 });
+    }
+    addTree(-10, 13); addTree(10, 13); addTree(-13, 1); addTree(13, 1);
+    addTree(-9, -20); addTree(9, -20); addTree(-9, -29); addTree(9, -29);
+
     function createNPC(shirt, pants, name) {
       const g = new THREE.Group();
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.78, 0.32), new THREE.MeshStandardMaterial({ color: shirt }));
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.76, 0.32), new THREE.MeshStandardMaterial({ color: shirt }));
       torso.position.y = 1.08; g.add(torso);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), new THREE.MeshStandardMaterial({ color: 0xf1c27d }));
-      head.position.y = 1.68; g.add(head);
-      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.7, 0.32), new THREE.MeshStandardMaterial({ color: pants }));
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf1c27d }));
+      head.position.y = 1.66; g.add(head);
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.7, 0.32), new THREE.MeshStandardMaterial({ color: pants }));
       legs.position.y = 0.35; g.add(legs);
       const lbl = makeLabel(name, '#0f172a', '#08d9d6'); lbl.position.y = 2.35; g.add(lbl);
       return g;
     }
 
-    // --- 1. FIRST GHAR (OPEN-FRONT SO NO TELEPORT GLITCH) ---
-    const houseFloor = new THREE.Mesh(new THREE.BoxGeometry(11, 0.1, 11), new THREE.MeshStandardMaterial({ color: 0xd6cfc7 }));
-    houseFloor.position.set(0, 0.05, 22); scene.add(houseFloor);
-    const hWallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7 });
-    const hBack = new THREE.Mesh(new THREE.BoxGeometry(11, 4, 0.3), hWallMat); hBack.position.set(0, 2, 27.4); scene.add(hBack);
-    const hLeft = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4, 11), hWallMat); hLeft.position.set(-5.4, 2, 22); scene.add(hLeft);
-    const hRight = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4, 11), hWallMat); hRight.position.set(5.4, 2, 22); scene.add(hRight);
-    const hRoof = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.3, 11.4), new THREE.MeshStandardMaterial({ color: 0x9a3412 }));
-    hRoof.position.set(0, 4.1, 22); scene.add(hRoof);
-    const hSign = makeLabel('FIRST GHAR (HOME)', '#14532d', '#4ade80'); hSign.position.set(0, 4.9, 16.5); scene.add(hSign);
+    // --- 1. CHITRAKOOT APARTMENTS, PITAMPURA ---
+    const aptFloor = new THREE.Mesh(new THREE.BoxGeometry(12, 0.12, 11), new THREE.MeshStandardMaterial({ color: 0xd6cfc7 }));
+    aptFloor.position.set(0, 0.06, 23.5); scene.add(aptFloor);
+    const aptWallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7 });
+    const aBack = new THREE.Mesh(new THREE.BoxGeometry(12, 4.2, 0.3), aptWallMat); aBack.position.set(0, 2.1, 29); scene.add(aBack);
+    const aLeft = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.2, 11), aptWallMat); aLeft.position.set(-5.9, 2.1, 23.5); scene.add(aLeft);
+    const aRight = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.2, 11), aptWallMat); aRight.position.set(5.9, 2.1, 23.5); scene.add(aRight);
+    const upperApt = new THREE.Mesh(new THREE.BoxGeometry(12.2, 5.8, 11.2), new THREE.MeshStandardMaterial({ map: makeBuildingTexture('#e7d8c9', '#334155') }));
+    upperApt.position.set(0, 7.1, 23.5); scene.add(upperApt);
+    const aptSign = makeLabel('CHITRAKOOT APT (PITAMPURA)', '#14532d', '#4ade80');
+    aptSign.position.set(0, 5.1, 17.8); scene.add(aptSign);
 
-    // Mummy Ji (Housewife) & Papa Ji (Going to Office)
-    const mummyNPC = createNPC(0xdb2777, 0x831843, 'Mummy Ji (Housewife)');
-    mummyNPC.position.set(-2.5, 0.1, 21.5); scene.add(mummyNPC);
+    const mummyNPC = createNPC(0xdb2777, 0x831843, 'Mummy Ji (Homemaker)'); mummyNPC.position.set(-3.2, 0.12, 22.8); scene.add(mummyNPC);
+    const papaNPC = createNPC(0x0f766e, 0x1e293b, 'Papa Ji (Businessman)'); papaNPC.position.set(3.2, 0.12, 22.8); scene.add(papaNPC);
+    const didiNPC = createNPC(0x9333ea, 0x3b0764, 'Prerna Didi (Sister)'); didiNPC.position.set(0, 0.12, 21.0); scene.add(didiNPC);
 
-    const papaNPC = createNPC(0x0f766e, 0x1e293b, 'Papa Ji (Job)');
-    papaNPC.position.set(2.5, 0.1, 21.5); scene.add(papaNPC);
+    // Neighbour DDA Flats with Window Textures
+    const flat1 = new THREE.Mesh(new THREE.BoxGeometry(10, 9, 9), new THREE.MeshStandardMaterial({ map: makeBuildingTexture('#fde68a', '#1e293b') }));
+    flat1.position.set(-16, 4.5, 23); scene.add(flat1);
 
-    // --- 2. FIRST CYCLE PARKED OUTSIDE IN GALI ---
+    // --- 2. MAURYA ENCLAVE LOCAL MARKET (SHOPS & CHAI STALL) ---
+    const marketBldg = new THREE.Mesh(new THREE.BoxGeometry(11, 4.8, 7), new THREE.MeshStandardMaterial({ map: makeBuildingTexture('#fed7aa', '#7c2d12') }));
+    marketBldg.position.set(18, 2.4, 18.5); scene.add(marketBldg);
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.25, 2.2), new THREE.MeshStandardMaterial({ color: 0xe50914 }));
+    awning.position.set(18, 3.6, 14.5); scene.add(awning);
+    const mktLbl = makeLabel('MAURYA ENCLAVE MARKET', '#713f12', '#facc15'); mktLbl.position.set(18, 5.6, 15); scene.add(mktLbl);
+    const shopkeeper = createNPC(0xeab308, 0x1e293b, 'Chai & Momos Uncle'); shopkeeper.position.set(18, 0, 14.2); scene.add(shopkeeper);
+
+    // --- 3. ICONIC PITAMPURA TV TOWER (BUILT 1988 - 235m VIBE) ---
+    const tvTower = new THREE.Group();
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 2.4, 28, 12), new THREE.MeshStandardMaterial({ color: 0xd1d5db }));
+    shaft.position.y = 14; tvTower.add(shaft);
+    const deck = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 2.6, 3.2, 14), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+    deck.position.y = 26; tvTower.add(deck);
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.55, 11, 8), new THREE.MeshStandardMaterial({ color: 0xe50914 }));
+    spire.position.y = 33; tvTower.add(spire);
+    const towerBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff0000 }));
+    towerBeacon.position.y = 38.6; tvTower.add(towerBeacon);
+    const tvLbl = makeLabel('PITAMPURA TV TOWER (1988)', '#7f1d1d', '#f87171'); tvLbl.position.set(0, 11, 4); tvTower.add(tvLbl);
+    tvTower.position.set(-22, 0, -28); scene.add(tvTower);
+
+    // --- 4. FIRST CYCLE ---
     const cycleGroup = new THREE.Group();
-    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
-    const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.06, 8, 18), wheelMat); w1.position.set(0, 0.4, -0.65); cycleGroup.add(w1);
-    const w2 = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.06, 8, 18), wheelMat); w2.position.set(0, 0.4, 0.65); cycleGroup.add(w2);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.35), new THREE.MeshStandardMaterial({ color: 0xe50914 }));
-    frame.position.set(0, 0.65, 0); cycleGroup.add(frame);
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.06, 0.06), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
-    handle.position.set(0, 1.02, -0.52); cycleGroup.add(handle);
-    const cycLbl = makeLabel('FIRST CYCLE', '#0c4a6e', '#38bdf8'); cycLbl.position.set(0, 1.75, 0); cycleGroup.add(cycLbl);
-    cycleGroup.position.set(4.2, 0, 13.5);
-    scene.add(cycleGroup);
+    const wMat = new THREE.MeshStandardMaterial({ color: 0x111 });
+    const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.06, 8, 16), wMat); w1.position.set(0, 0.4, -0.65); cycleGroup.add(w1);
+    const w2 = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.06, 8, 16), wMat); w2.position.set(0, 0.4, 0.65); cycleGroup.add(w2);
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.35), new THREE.MeshStandardMaterial({ color: 0xe50914 })); fr.position.set(0, 0.65, 0); cycleGroup.add(fr);
+    const cycLbl = makeLabel('FIRST CYCLE', '#0c4a6e', '#38bdf8'); cycLbl.position.set(0, 1.7, 0); cycleGroup.add(cycLbl);
+    cycleGroup.position.set(4.5, 0, 14.5); scene.add(cycleGroup);
 
-    // First-person Cycle Handlebar (attached to camera when riding)
     const fpHandle = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.05, 0.05), new THREE.MeshStandardMaterial({ color: 0xe50914 }));
     fpHandle.position.set(0, -0.45, -0.75); fpHandle.visible = false;
-    camera.add(fpHandle);
-    scene.add(camera);
+    camera.add(fpHandle); scene.add(camera);
 
-    // --- 3. DELHI GALI NEIGHBOUR HOUSES & TREES ---
-    function addNeighbourHouse(x, z, color) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(8, 5.5, 8), new THREE.MeshStandardMaterial({ color }));
-      b.position.set(x, 2.75, z); scene.add(b);
-    }
-    addNeighbourHouse(-15, 20, 0xfde68a);
-    addNeighbourHouse(15, 20, 0xfecdd3);
-    addNeighbourHouse(-28, 20, 0xddd6fe);
-    addNeighbourHouse(28, 20, 0xbae6fd);
+    // --- 5. IIIT DELHI HOSTEL & ₹15L PLACEMENT OFFICE ---
+    const hostelBldg = new THREE.Mesh(new THREE.BoxGeometry(12, 8, 10), new THREE.MeshStandardMaterial({ map: makeBuildingTexture('#1d4ed8', '#93c5fd') }));
+    hostelBldg.position.set(-25, 4, -11); scene.add(hostelBldg);
+    const hostelLbl = makeLabel('IIIT DELHI HOSTEL (4 YRS)', '#1e3a8a', '#60a5fa'); hostelLbl.position.set(-25, 9, -6); scene.add(hostelLbl);
 
-    function addTree(x, z) {
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-      tr.position.set(x, 1.1, z); scene.add(tr);
-      const lf = new THREE.Mesh(new THREE.SphereGeometry(1.3, 10, 10), new THREE.MeshStandardMaterial({ color: 0x15803d }));
-      lf.position.set(x, 2.8, z); scene.add(lf);
-    }
-    addTree(-9, 11); addTree(10, 11); addTree(-12, -2); addTree(12, -2); addTree(-8, -22); addTree(8, -22);
+    const officeBldg = new THREE.Mesh(new THREE.BoxGeometry(12, 10, 10), new THREE.MeshStandardMaterial({ map: makeBuildingTexture('#334155', '#38bdf8') }));
+    officeBldg.position.set(25, 5, -11); scene.add(officeBldg);
+    const offLbl = makeLabel('₹15L PLACEMENT OFFICE', '#7c2d12', '#fb923c'); offLbl.position.set(25, 11, -6); scene.add(offLbl);
 
-    // --- 4. IIIT DELHI COLLEGE (LEFT) ---
-    const collegeBldg = new THREE.Mesh(new THREE.BoxGeometry(12, 7, 10), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
-    collegeBldg.position.set(-24, 3.5, -13); scene.add(collegeBldg);
-    const colLbl = makeLabel('IIIT DELHI (4 Yrs B.Tech)', '#1e3a8a', '#60a5fa');
-    colLbl.position.set(-24, 8.2, -8); scene.add(colLbl);
-
-    // --- 5. 9-TO-5 JOB OFFICE (RIGHT) ---
-    const officeBldg = new THREE.Mesh(new THREE.BoxGeometry(12, 9, 10), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-    officeBldg.position.set(24, 4.5, -13); scene.add(officeBldg);
-    const offLbl = makeLabel('9-to-5 JOB OFFICE', '#7c2d12', '#fb923c');
-    offLbl.position.set(24, 10.2, -8); scene.add(offLbl);
-
-    // --- 6. FIRST FAN MEET-UP PARK (STRAIGHT AHEAD) ---
-    const parkGrass = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
-    parkGrass.rotation.x = -Math.PI / 2; parkGrass.position.set(0, 0.03, -27); scene.add(parkGrass);
-    const stage = new THREE.Mesh(new THREE.BoxGeometry(6, 0.6, 3), new THREE.MeshStandardMaterial({ color: 0xbe123c }));
-    stage.position.set(0, 0.3, -29); scene.add(stage);
-    const parkLbl = makeLabel('FIRST FAN MEET-UP PARK', '#831843', '#f472b6');
-    parkLbl.position.set(0, 3.2, -28); scene.add(parkLbl);
-
-    // Fans in Park
-    const fan1 = createNPC(0x3b82f6, 0x111827, 'Fan 1'); fan1.position.set(-2.2, 0, -24.5); scene.add(fan1);
-    const fan2 = createNPC(0xfacc15, 0x111827, 'Fan 2'); fan2.position.set(2.2, 0, -24.5); scene.add(fan2);
+    // --- 6. PITAMPURA DDA PARK (FIRST MEET-UP) ---
+    const parkGrass = new THREE.Mesh(new THREE.PlaneGeometry(18, 16), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+    parkGrass.rotation.x = -Math.PI / 2; parkGrass.position.set(0, 0.04, -26); scene.add(parkGrass);
+    const parkLbl = makeLabel('PITAMPURA DDA PARK', '#064e3b', '#34d399'); parkLbl.position.set(0, 3.6, -26); scene.add(parkLbl);
+    const fan1 = createNPC(0x3b82f6, 0x111827, 'First Fan 1'); fan1.position.set(-2.2, 0, -24); scene.add(fan1);
+    const fan2 = createNPC(0xfacc15, 0x111827, 'First Fan 2'); fan2.position.set(2.2, 0, -24); scene.add(fan2);
 
     // --- INTERACTABLES ---
     const interactables = [
       { id: 'mummy', pos: mummyNPC.position, label: 'MUMMY KE PAIR CHHUO', dist: 2.8 },
       { id: 'papa', pos: papaNPC.position, label: 'PAPA KE PAIR CHHUO', dist: 2.8 },
+      { id: 'didi', pos: didiNPC.position, label: 'PRERNA DIDI SE MILO', dist: 2.8 },
+      { id: 'market', pos: shopkeeper.position, label: 'CHAI / MOMOS LO (Rs. 40)', dist: 3.2 },
       { id: 'cycle', pos: cycleGroup.position, label: 'FIRST CYCLE CHALAO', dist: 2.8 },
-      { id: 'college', pos: new THREE.Vector3(-24, 0, -6.5), label: 'B.TECH CLASS ATTEND KARO', dist: 4.5 },
-      { id: 'office', pos: new THREE.Vector3(24, 0, -6.5), label: '9-to-5 JOB SHIFT (+Rs. 3000)', dist: 4.5 },
-      { id: 'meetup', pos: new THREE.Vector3(0, 0, -24), label: 'FIRST FAN MEET-UP KARO!', dist: 4.5 }
+      { id: 'hostel', pos: new THREE.Vector3(-25, 0, -5), label: 'IIIT HOSTEL (4 YRS B.TECH)', dist: 4.5 },
+      { id: 'office', pos: new THREE.Vector3(25, 0, -5), label: '₹15L JOB -> QUIT FOR YT', dist: 4.5 },
+      { id: 'park', pos: new THREE.Vector3(0, 0, -24), label: 'DDA PARK FIRST MEET-UP!', dist: 4.5 }
     ];
 
     // --- ZERO-GLITCH MOBILE CONTROLS ---
@@ -560,68 +717,48 @@
     const joyKnob = document.getElementById('joystickKnob');
     let joyId = null, lookId = null, lx = 0, ly = 0;
 
-    joyZone.addEventListener('touchstart', e => {
-      e.preventDefault(); e.stopPropagation();
-      if (joyId === null) joyId = e.changedTouches[0].identifier;
-    }, { passive: false });
-
+    joyZone.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (joyId === null) joyId = e.changedTouches[0].identifier; }, { passive: false });
     joyZone.addEventListener('touchmove', e => {
       e.preventDefault(); e.stopPropagation();
       for (let t of e.changedTouches) {
         if (t.identifier === joyId) {
           const r = joyZone.getBoundingClientRect();
-          let dx = t.clientX - (r.left + r.width / 2);
-          let dy = t.clientY - (r.top + r.height / 2);
-          const maxR = 36, d = Math.hypot(dx, dy);
+          let dx = t.clientX - (r.left + r.width / 2), dy = t.clientY - (r.top + r.height / 2);
+          const maxR = 35, d = Math.hypot(dx, dy);
           if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
           joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
           moveX = dx / maxR; moveZ = dy / maxR;
         }
       }
     }, { passive: false });
-
-    function endJoy(e) {
-      for (let t of e.changedTouches) {
-        if (t.identifier === joyId) {
-          joyId = null; moveX = 0; moveZ = 0;
-          joyKnob.style.transform = 'translate(0px, 0px)';
-        }
-      }
-    }
-    joyZone.addEventListener('touchend', endJoy);
-    joyZone.addEventListener('touchcancel', endJoy);
+    function endJoy(e) { for (let t of e.changedTouches) if (t.identifier === joyId) { joyId = null; moveX = 0; moveZ = 0; joyKnob.style.transform = 'translate(0,0)'; } }
+    joyZone.addEventListener('touchend', endJoy); joyZone.addEventListener('touchcancel', endJoy);
 
     window.addEventListener('touchstart', e => {
-      if (isUIBlocking || e.target.closest('button, #joystickZone, .phone-frame')) return;
-      for (let t of e.changedTouches) {
-        if (lookId === null && t.identifier !== joyId) { lookId = t.identifier; lx = t.clientX; ly = t.clientY; }
-      }
+      if (isUIBlocking || e.target.closest('button, #joystickZone, .phone-frame, #minimapWrap')) return;
+      for (let t of e.changedTouches) if (lookId === null && t.identifier !== joyId) { lookId = t.identifier; lx = t.clientX; ly = t.clientY; }
     }, { passive: true });
-
     window.addEventListener('touchmove', e => {
       if (isUIBlocking || lookId === null) return;
-      for (let t of e.changedTouches) {
-        if (t.identifier === lookId) {
-          yaw -= (t.clientX - lx) * 0.0052;
-          pitch = Math.max(-0.5, Math.min(0.5, pitch - (t.clientY - ly) * 0.004));
-          lx = t.clientX; ly = t.clientY;
-        }
+      for (let t of e.changedTouches) if (t.identifier === lookId) {
+        yaw -= (t.clientX - lx) * 0.0052;
+        pitch = Math.max(-0.5, Math.min(0.55, pitch - (t.clientY - ly) * 0.004));
+        lx = t.clientX; ly = t.clientY;
       }
     }, { passive: true });
-
     function endLook(e) { for (let t of e.changedTouches) if (t.identifier === lookId) lookId = null; }
-    window.addEventListener('touchend', endLook);
-    window.addEventListener('touchcancel', endLook);
+    window.addEventListener('touchend', endLook); window.addEventListener('touchcancel', endLook);
 
     const keys = {};
     window.addEventListener('keydown', e => keys[e.code] = true);
     window.addEventListener('keyup', e => keys[e.code] = false);
 
-    // --- UI & PHONE LOGIC ---
+    // --- UI, MAP & PHONE ---
     const toastEl = document.getElementById('toast');
     const interactBtn = document.getElementById('interactBtn');
-    const dismountBtn = document.getElementById('dismountBtn');
+    const cycleControls = document.getElementById('cycleControls');
     const phoneModal = document.getElementById('phoneModal');
+    const fullMapModal = document.getElementById('fullMapModal');
 
     function showToast(m) { toastEl.textContent = m; }
     function fmt(n) {
@@ -629,12 +766,12 @@
       if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
       return n.toString();
     }
-
     function updateHUD() {
       document.getElementById('moneyTxt').textContent = 'Rs. ' + money.toLocaleString('en-IN');
       document.getElementById('subsTxt').textContent = 'Subs: ' + fmt(subs);
       document.getElementById('phoneBankTxt').textContent = 'Rs. ' + money.toLocaleString('en-IN');
       document.getElementById('bankBalanceBig').textContent = 'Rs. ' + money.toLocaleString('en-IN');
+      document.getElementById('ytNameTxt').textContent = subs < 5000 ? 'Channel: Yes-Yes-Bhai (2014)' : 'Channel: Triggered Insaan';
       document.getElementById('ytStatsTxt').textContent = `Subs: ${fmt(subs)} | Gear: ${hasLaptop ? 'Laptop' : (hasMic ? 'Phone+Mic' : 'First Phone')}`;
       const m = MISSIONS[missionStep];
       document.getElementById('missionTitle').textContent = m.title;
@@ -642,23 +779,16 @@
     }
 
     document.getElementById('enterGameBtn').addEventListener('click', () => {
+      initAudio();
       document.getElementById('welcomeScreen').style.display = 'none';
-      isUIBlocking = false;
-      playTone(440, 0.15);
-      updateHUD();
+      isUIBlocking = false; playTone(440, 0.15); updateHUD();
     });
 
-    document.getElementById('openPhoneBtn').addEventListener('click', () => {
-      isUIBlocking = true;
-      phoneModal.style.display = 'flex';
-      openPhoneTab('home');
-      updateHUD();
-    });
+    document.getElementById('minimapWrap').addEventListener('click', () => { isUIBlocking = true; fullMapModal.style.display = 'flex'; });
+    document.getElementById('closeFullMapBtn').addEventListener('click', () => { fullMapModal.style.display = 'none'; isUIBlocking = false; });
 
-    document.getElementById('closePhoneBtn').addEventListener('click', () => {
-      phoneModal.style.display = 'none';
-      isUIBlocking = false;
-    });
+    document.getElementById('openPhoneBtn').addEventListener('click', () => { isUIBlocking = true; phoneModal.style.display = 'flex'; openPhoneTab('home'); updateHUD(); });
+    document.getElementById('closePhoneBtn').addEventListener('click', () => { phoneModal.style.display = 'none'; isUIBlocking = false; });
 
     window.openPhoneTab = function(tab) {
       document.getElementById('phoneHome').style.display = (tab === 'home') ? 'block' : 'none';
@@ -671,182 +801,192 @@
 
     window.callFamily = function(who) {
       const b = document.getElementById('callBanner');
-      b.style.display = 'block';
-      b.innerHTML = 'Calling... Trrring...';
-      playTone(480, 0.25); setTimeout(() => playTone(480, 0.25), 350);
-
+      b.style.display = 'block'; b.innerHTML = 'Calling... Trrring...';
+      playTone(480, 0.2); setTimeout(() => playTone(480, 0.2), 300);
       setTimeout(() => {
         let line = '';
-        if (who === 'mummy') line = 'Mummy Ji: "Beta time par khana kha lena, aur tension mat lo, sab achha hoga!"';
-        if (who === 'papa') line = 'Papa Ji: "Office mein hoon beta. Agar YouTube mein dil lagta hai toh poori mehnat karo!"';
-        if (who === 'bhai') line = 'Abhishek (Bhai): "Bhai teri roast video mast hai, jaldi naya video daal!"';
-        b.innerHTML = '<strong>Connected (Voice On):</strong><br>' + line;
+        if (who === 'mummy') line = 'Mummy Ji: "Beta fruit cream banayi hai, ghar aakar kha lena!"';
+        if (who === 'papa') line = 'Papa Ji: "Business ka kaam dekh raha hoon beta, tum YouTube mein full focus karo!"';
+        if (who === 'didi') line = 'Prerna Didi: "Nischay, tu video daalta reh, ek din pura India dekhega!"';
+        if (who === 'bhai') line = 'Abhishek: "Bhai teri roast video mast hai, main bhi channel kholunga!"';
+        b.innerHTML = '<strong>Connected:</strong><br>' + line;
         speakVoice(line.split(':')[1]);
-        if (missionStep === 5) {
-          completeMission(6, 1500, 100000, 'Family ka full support mil gaya! Ab Park mein First Fan Meet-up karne jao!');
+        calledFamily = true;
+        if (missionStep === 5 && uploadedFirstVid && calledFamily) {
+          completeMission(6, 2000, 100000, 'Silver Play Button Vibes! Ab Pitampura DDA Park (Green) mein First Fan Meet-up karo!');
         }
-      }, 750);
+      }, 650);
     };
 
     window.shootUploadVideo = function(title) {
       const mult = hasLaptop ? 5 : (hasMic ? 2 : 1);
-      const gainSubs = Math.floor((350 + Math.random() * 450) * mult);
-      const gainRs = Math.floor((200 + Math.random() * 400) * mult);
-      subs += gainSubs; money += gainRs;
-      playTone(620, 0.18, 'triangle');
-      showToast(`"${title}" upload hui! +${fmt(gainSubs)} Subs aur +Rs. ${gainRs} save hue!`);
-      if (missionStep === 4) {
-        completeMission(5, 1000, 2500, 'Pehli video upload ho gayi! Ab Phone ke Contacts se Family ko call karo.');
+      const gSubs = Math.floor((650 + Math.random() * 950) * mult);
+      const gRs = Math.floor((350 + Math.random() * 550) * mult);
+      subs += gSubs; money += gRs; uploadedFirstVid = true;
+      playTone(640, 0.16, 'triangle');
+      showToast(`"${title}" upload hui! +${fmt(gSubs)} Subs aur +Rs. ${gRs} save hue!`);
+      if (missionStep === 5 && uploadedFirstVid && calledFamily) {
+        completeMission(6, 2000, 100000, 'Silver Play Button Vibes! Ab Pitampura DDA Park (Green) mein First Fan Meet-up karo!');
       }
       updateHUD();
     };
 
     window.buyGear = function(type, cost) {
-      if (money < cost) { showToast(`Itne paise nahi hain! Rs. ${cost} save karo.`); return; }
-      if (type === 'mic' && !hasMic) {
-        money -= cost; hasMic = true;
-        document.getElementById('buyMicBtn').textContent = 'Boya Mic Owned!';
-        showToast('Boya Mic kharid liya! Ab har video par 2x Subscribers milenge!');
-      } else if (type === 'laptop' && !hasLaptop) {
-        money -= cost; hasLaptop = true;
-        document.getElementById('buyLapBtn').textContent = 'Editing Laptop Owned!';
-        showToast('Editing Laptop kharid liya! Ab har video par 5x Viral Boost milega!');
-      }
+      if (money < cost) { showToast(`Rs. ${cost} save karo pehle!`); return; }
+      if (type === 'mic' && !hasMic) { money -= cost; hasMic = true; document.getElementById('buyMicBtn').textContent = 'Boya Mic Owned!'; showToast('Boya Mic kharid liya! 2x Growth!'); }
+      else if (type === 'laptop' && !hasLaptop) { money -= cost; hasLaptop = true; document.getElementById('buyLapBtn').textContent = 'Laptop Owned!'; showToast('Editing Laptop kharid liya! 5x Boost!'); }
       updateHUD();
     };
 
-    // --- INTERACT BUTTON HANDLER ---
     interactBtn.addEventListener('click', () => {
       if (!currentTarget) return;
       const id = currentTarget.id;
-
-      if (id === 'mummy') {
-        touchedMummy = true;
-        speakVoice('Jeete raho beta, khush raho');
-        showToast('Aapne Mummy ji ke pair chhue! Mummy ji: "Good Morning beta, jeete raho! Nashta kar lena."');
-        if (touchedMummy && touchedPapa && missionStep === 1) {
-          completeMission(2, 500, 0, 'Morning Sanskar complete! Ab bahar gali se First Cycle lo aur IIIT College jao.');
-        }
-      } else if (id === 'papa') {
-        touchedPapa = true;
-        speakVoice('Good morning beta, padhai aur job par dhyan dena');
-        showToast('Aapne Papa ji ke pair chhue! Papa ji: "Good Morning beta! Main office nikal raha hoon, khyal rakhna."');
-        if (touchedMummy && touchedPapa && missionStep === 1) {
-          completeMission(2, 500, 0, 'Morning Sanskar complete! Ab bahar gali se First Cycle lo aur IIIT College jao.');
-        }
-      } else if (id === 'cycle') {
-        isRidingCycle = true;
-        cycleGroup.visible = false;
-        fpHandle.visible = true;
-        dismountBtn.style.display = 'block';
-        showToast('First Cycle par baith gaye! Ab fast speed se College ya Job Office jao!');
-      } else if (id === 'college') {
-        showToast('IIIT Delhi mein 4 saal ki B.Tech padhai aur exams pure kiye! Sapna abhi bhi YouTube hai.');
-        if (missionStep === 2) {
-          completeMission(3, 1000, 0, 'B.Tech Complete! Ab road ke us paar 9-to-5 Job Office (Orange) jao.');
-        }
-      } else if (id === 'office') {
-        money += 3000;
-        showToast('9-to-5 Corporate Job shift poori! +Rs. 3,000 salary save hui!');
-        if (missionStep === 3) {
-          completeMission(4, 2000, 0, 'Paise save ho gaye! Ab apna FIRST PHONE kholo aur pehli video banao!');
-        }
+      if (id === 'mummy') { metMummy = true; speakVoice('Jeete raho beta'); showToast('Mummy ji (Homemaker) ke pair chhue! "Jeete raho beta, khush raho!"'); }
+      else if (id === 'papa') { metPapa = true; speakVoice('Good morning beta'); showToast('Papa ji (Businessman) ke pair chhue! "Business ke liye nikal raha hoon, khyal rakhna!"'); }
+      else if (id === 'didi') { metDidi = true; speakVoice('All the best Nischay'); showToast('Prerna Didi (Sister): "All the best bhai, aaj market se snacks le aana!"'); }
+      if (metMummy && metPapa && metDidi && missionStep === 1) {
+        completeMission(2, 500, 0, 'Family blessings mil gayi! Ab bahar Maurya Enclave Market (Yellow) jao.');
+      }
+      if (id === 'market') {
+        if (money >= 40) money -= 40;
+        playTone(540, 0.12);
+        showToast('Maurya Enclave Market mein garam chai aur momos khaye! Pitampura ki asli vibe!');
+        if (missionStep === 2) completeMission(3, 500, 0, 'Mast! Ab First Cycle lo aur IIIT Delhi Hostel (Blue) jao.');
         updateHUD();
-      } else if (id === 'meetup') {
+      } else if (id === 'cycle') {
+        isRidingCycle = true; cycleGroup.visible = false; fpHandle.visible = true; cycleControls.style.display = 'flex';
+        playCycleBell(); showToast('First Cycle par baith gaye! Bell bajao aur Pitampura ghoomo!');
+      } else if (id === 'hostel') {
+        showToast('IIIT Delhi Hostel: 4 saal ki B.Tech ECE padhai aur Dota 2 gaming!');
+        if (missionStep === 3) completeMission(4, 1500, 0, 'B.Tech 2017 Complete! Ab ₹15L Placement Office (Orange) jao.');
+      } else if (id === 'office') {
+        showToast('₹15 Lakh ka package offer... par YouTube ke liye job chhod di!');
+        if (missionStep === 4) completeMission(5, 3000, 0, 'Ab FIRST PHONE kholo: Pehli video upload karo aur Family ko call karo!');
+      } else if (id === 'park') {
         speakVoice('Triggered Insaan bhaiya big fan');
-        showToast('FIRST FAN MEET-UP! Fans chillaa rahe hain: "Nischay Bhaiya Big Fan! Aapne kar dikhaya!"');
-        if (missionStep === 6) {
-          completeMission(7, 10000, 1000000, 'LEGEND! Pehle Ghar se First Meet-up tak ka safar pura hua! Free Roam Unlocked!');
-        }
+        showToast('DDA PARK FIRST MEET-UP! Fans: "Nischay Bhaiya Big Fan! Pitampura ka naam roshan kar diya!"');
+        if (missionStep === 6) completeMission(7, 10000, 1000000, 'CHAPTER 1 COMPLETE! Gurugram Mansion & Wedding next update (v1.1) mein aayenge!');
       }
     });
 
-    dismountBtn.addEventListener('click', () => {
-      isRidingCycle = false;
-      fpHandle.visible = false;
-      dismountBtn.style.display = 'none';
-      cycleGroup.position.set(camera.position.x + 1.2, 0, camera.position.z);
-      cycleGroup.visible = true;
-      showToast('Cycle park kar di!');
+    document.getElementById('bellBtn').addEventListener('click', playCycleBell);
+    document.getElementById('dismountBtn').addEventListener('click', () => {
+      isRidingCycle = false; fpHandle.visible = false; cycleControls.style.display = 'none';
+      cycleGroup.position.set(camera.position.x + 1.2, 0, camera.position.z); cycleGroup.visible = true;
     });
 
-    // --- TOP-LEFT GTA MINIMAP RENDERER ---
-    const mapCanvas = document.getElementById('minimapCanvas');
-    const mCtx = mapCanvas.getContext('2d');
+    // --- MINIMAP ---
+    const mCtx = document.getElementById('minimapCanvas').getContext('2d');
     function drawMinimap() {
       mCtx.fillStyle = '#0f172a'; mCtx.fillRect(0, 0, 112, 112);
-      const toMapX = x => ((x + 42) / 84) * 112;
-      const toMapZ = z => ((z + 42) / 84) * 112;
-
-      // Roads
+      const tx = x => ((x + 44) / 88) * 112, tz = z => ((z + 44) / 88) * 112;
       mCtx.fillStyle = '#334155';
-      mCtx.fillRect(0, toMapZ(1.5), 112, 10);
-      mCtx.fillRect(toMapX(-3.5), toMapZ(-30), 10, 56);
+      mCtx.fillRect(0, tz(4), 112, 8); mCtx.fillRect(tx(-3.5), tz(-34), 8, 62);
+      const dot = (x, z, c, s = 6) => { mCtx.fillStyle = c; mCtx.fillRect(tx(x) - s/2, tz(z) - s/2, s, s); };
+      dot(0, 23.5, '#22c55e', 8);    // Chitrakoot Apt
+      dot(18, 18.5, '#eab308', 7);   // Maurya Enclave Market
+      dot(-22, -28, '#ef4444', 7);   // TV Tower
+      dot(-25, -11, '#3b82f6', 8);   // IIIT Hostel
+      dot(25, -11, '#f97316', 8);    // 15L Office
+      dot(0, -26, '#10b981', 8);     // DDA Park
 
-      // Landmarks
-      const drawDot = (x, z, col, size = 6) => {
-        mCtx.fillStyle = col;
-        mCtx.fillRect(toMapX(x) - size/2, toMapZ(z) - size/2, size, size);
-      };
-      drawDot(0, 22, '#22c55e', 9);     // First Ghar (Green)
-      drawDot(-24, -13, '#3b82f6', 9);  // College (Blue)
-      drawDot(24, -13, '#f97316', 9);   // Office (Orange)
-      drawDot(0, -27, '#ec4899', 9);    // Meet-up Park (Pink)
-      if (!isRidingCycle) drawDot(cycleGroup.position.x, cycleGroup.position.z, '#38bdf8', 5);
-
-      // Pulsing Yellow Mission Target
-      const curM = MISSIONS[missionStep];
-      if (curM && curM.target) {
+      const cm = MISSIONS[missionStep];
+      if (cm && cm.target) {
         mCtx.strokeStyle = '#facc15'; mCtx.lineWidth = 2;
-        mCtx.beginPath();
-        mCtx.arc(toMapX(curM.target.x), toMapZ(curM.target.z), 4 + Math.sin(Date.now() * 0.008) * 2, 0, Math.PI * 2);
-        mCtx.stroke();
+        mCtx.beginPath(); mCtx.arc(tx(cm.target.x), tz(cm.target.z), 4 + Math.sin(Date.now() * 0.008) * 2, 0, Math.PI * 2); mCtx.stroke();
       }
-
-      // Player Arrow
-      const px = toMapX(camera.position.x), pz = toMapZ(camera.position.z);
-      mCtx.save(); mCtx.translate(px, pz); mCtx.rotate(-yaw);
-      mCtx.fillStyle = '#ffffff';
-      mCtx.beginPath(); mCtx.moveTo(0, -5); mCtx.lineTo(4, 4); mCtx.lineTo(-4, 4); mCtx.closePath(); mCtx.fill();
+      mCtx.save(); mCtx.translate(tx(camera.position.x), tz(camera.position.z)); mCtx.rotate(-yaw);
+      mCtx.fillStyle = '#fff'; mCtx.beginPath(); mCtx.moveTo(0, -5); mCtx.lineTo(4, 4); mCtx.lineTo(-4, 4); mCtx.closePath(); mCtx.fill();
       mCtx.restore();
     }
 
     // --- MAIN ANIMATION LOOP ---
     const clock = new THREE.Clock();
+    const dayCol = new THREE.Color(0x87ceeb), sunsetCol = new THREE.Color(0xf97316), nightCol = new THREE.Color(0x090d1f), rainCol = new THREE.Color(0x334155);
+
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
+      const now = clock.elapsedTime;
 
+      // 1. Day-Night, Weather & Rain Audio
+      if (weatherMode === 0) {
+        timeOfDay = (timeOfDay + dt * 0.011) % 1;
+        isRaining = (timeOfDay > 0.52 && timeOfDay < 0.67);
+      }
+      const sunAngle = (timeOfDay - 0.25) * Math.PI * 2;
+      const sunH = Math.sin(sunAngle);
+      sunMesh.position.set(Math.cos(sunAngle) * 58, sunH * 50, -20);
+      moonMesh.position.set(-Math.cos(sunAngle) * 58, -sunH * 50, -20);
+      sunLight.position.copy(sunMesh.position);
+
+      const isNight = sunH < -0.05;
+      if (isRaining) { skyColor.lerp(rainCol, 0.05); ambientLight.intensity = 0.42; sunLight.intensity = 0.25; }
+      else if (isNight) { skyColor.lerp(nightCol, 0.05); ambientLight.intensity = 0.22; sunLight.intensity = 0.08; }
+      else if (sunH < 0.22) { skyColor.lerp(sunsetCol, 0.05); ambientLight.intensity = 0.55; sunLight.intensity = 0.7; }
+      else { skyColor.lerp(dayCol, 0.05); ambientLight.intensity = 0.72; sunLight.intensity = 0.95; }
+      scene.background.copy(skyColor); scene.fog.color.copy(skyColor);
+      stars.material.opacity = isNight && !isRaining ? 0.9 : 0;
+
+      // Street lights & Pitampura TV Tower blinking red beacon
+      const lightsOn = isNight || isRaining;
+      nightLight1.intensity = lightsOn ? 1.5 : 0;
+      nightLight2.intensity = lightsOn ? 1.5 : 0;
+      for (let b of streetBulbs) b.emissiveIntensity = lightsOn ? 1.2 : 0;
+      towerBeacon.visible = Math.sin(now * 5) > 0;
+
+      // Rain Volume & Morning Birds
+      if (rainGain) rainGain.gain.setTargetAtTime(isRaining && sfxEnabled ? 0.16 : 0, audioCtx.currentTime, 0.2);
+      ambientTimer += dt;
+      if (!isNight && !isRaining && ambientTimer > 4.5) { ambientTimer = 0; playBirdChirp(); }
+
+      const hrs = Math.floor(timeOfDay * 24), mins = Math.floor(((timeOfDay * 24) - hrs) * 60);
+      document.getElementById('phoneClock').textContent = `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}`;
+
+      // 2. Rain Drops & Swaying Trees
+      rainSystem.visible = isRaining;
+      if (isRaining) {
+        const p = rainGeo.attributes.position.array;
+        for (let i = 0; i < rainCount; i++) {
+          p[i * 3 + 1] -= 26 * dt;
+          if (p[i * 3 + 1] < 0) p[i * 3 + 1] = 26;
+        }
+        rainGeo.attributes.position.needsUpdate = true;
+      }
+      const wSpd = isRaining ? 4.2 : 1.7, wAmp = isRaining ? 0.14 : 0.055;
+      for (let t of swayingTrees) {
+        t.canopy.rotation.z = Math.sin(now * wSpd + t.phase) * wAmp;
+        t.canopy.rotation.x = Math.cos(now * (wSpd * 0.8) + t.phase) * (wAmp * 0.6);
+      }
+
+      // 3. Player Movement & Footsteps
       if (!isUIBlocking) {
         const kx = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
         const kz = (keys['KeyS'] ? 1 : 0) - (keys['KeyW'] ? 1 : 0);
         const mx = moveX || kx, mz = moveZ || kz;
+        const moving = Math.hypot(mx, mz) > 0.15;
 
-        const speed = (isRidingCycle ? 11.5 : 4.8) * dt;
+        const speed = (isRidingCycle ? 12.0 : 5.0) * dt;
         const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
         const rx = Math.cos(yaw), rz = -Math.sin(yaw);
 
         camera.position.x = Math.max(-40, Math.min(40, camera.position.x + (rx * mx - fx * mz) * speed));
-        camera.position.z = Math.max(-36, Math.min(26.5, camera.position.z + (rz * mx - fz * mz) * speed));
+        camera.position.z = Math.max(-36, Math.min(28, camera.position.z + (rz * mx - fz * mz) * speed));
+        camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch;
 
-        camera.rotation.order = 'YXZ';
-        camera.rotation.y = yaw;
-        camera.rotation.x = pitch;
+        if (moving && !isRidingCycle) {
+          stepTimer += dt;
+          if (stepTimer > 0.42) { stepTimer = 0; playFootstep(); }
+        }
 
-        // Nearest Interactable Check
         let found = null;
         for (let item of interactables) {
           if (item.id === 'cycle' && isRidingCycle) continue;
-          const d = Math.hypot(camera.position.x - item.pos.x, camera.position.z - item.pos.z);
-          if (d < item.dist) { found = item; break; }
+          if (Math.hypot(camera.position.x - item.pos.x, camera.position.z - item.pos.z) < item.dist) { found = item; break; }
         }
         currentTarget = found;
-        if (found) {
-          interactBtn.style.display = 'block';
-          interactBtn.textContent = found.label;
-        } else {
-          interactBtn.style.display = 'none';
-        }
+        if (found) { interactBtn.style.display = 'block'; interactBtn.textContent = found.label; }
+        else { interactBtn.style.display = 'none'; }
       }
 
       drawMinimap();
