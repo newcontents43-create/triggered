@@ -1,436 +1,629 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Triggered Insaan 3D Life Simulator - Demo</title>
+  <title>KS GAMES - Triggered Insaan 3D Life</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { overflow: hidden; background: #000; color: #fff; touch-action: none; }
-    #gameCanvas { display: block; width: 100vw; height: 100vh; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff; touch-action: none; overscroll-behavior: none; }
+    canvas.webgl { display: block; width: 100vw; height: 100vh; }
 
-    /* Top HUD */
-    .hud {
-      position: fixed; top: 10px; left: 10px; right: 10px;
-      display: flex; justify-content: space-between; align-items: flex-start;
-      pointer-events: none; z-index: 10; gap: 8px; flex-wrap: wrap;
+    /* 1. KS GAMES GARENA-STYLE SPLASH SCREEN */
+    #ksSplash {
+      position: fixed; inset: 0; background: #050505; z-index: 100;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.6s ease;
     }
-    .panel {
-      background: rgba(10, 14, 28, 0.8); backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px;
-      padding: 8px 12px; font-size: 12px;
+    .ks-logo-box {
+      border: 4px solid #e50914; padding: 18px 36px; border-radius: 12px;
+      background: linear-gradient(145deg, #1a0000, #000000);
+      box-shadow: 0 0 40px rgba(229, 9, 20, 0.75), inset 0 0 20px rgba(229, 9, 20, 0.3);
+      animation: ksPulse 1.4s ease-in-out infinite alternate;
+      text-align: center;
     }
-    .stats-row { display: flex; gap: 12px; font-weight: 800; font-size: 13px; margin-bottom: 5px; }
-    .subs { color: #ff4d6d; }
-    .views { color: #08d9d6; }
-    .lvl { color: #ffd166; }
+    .ks-title {
+      font-size: 42px; font-weight: 900; letter-spacing: 4px; color: #ffffff;
+      text-shadow: 0 0 14px #e50914, 3px 3px 0 #e50914;
+    }
+    .ks-sub {
+      font-size: 12px; letter-spacing: 5px; color: #ff4d4d; font-weight: 800; margin-top: 4px;
+    }
+    @keyframes ksPulse {
+      from { transform: scale(0.96); box-shadow: 0 0 25px rgba(229, 9, 20, 0.5); }
+      to { transform: scale(1.03); box-shadow: 0 0 55px rgba(229, 9, 20, 0.95); }
+    }
 
-    .bars { display: flex; gap: 8px; align-items: center; }
-    .bar-wrap { width: 70px; }
-    .bar-label { font-size: 10px; color: #cbd5e1; margin-bottom: 2px; }
-    .bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
-    .bar-fill { height: 100%; width: 100%; transition: width 0.2s; }
-    #hungerFill { background: #f59e0b; }
-    #energyFill { background: #10b981; }
-    #happyFill { background: #ec4899; }
+    /* 2. WELCOME SCREEN */
+    #welcomeScreen {
+      position: fixed; inset: 0; background: radial-gradient(circle at center, #2a0409, #050508);
+      z-index: 90; display: none; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+    }
+    .welcome-tag { color: #ff2e63; font-weight: 800; letter-spacing: 3px; font-size: 12px; margin-bottom: 10px; }
+    .welcome-title {
+      font-size: clamp(24px, 5vw, 40px); font-weight: 900; color: #fff;
+      text-transform: uppercase; text-shadow: 0 4px 20px rgba(255, 46, 99, 0.6); margin-bottom: 14px;
+    }
+    .welcome-desc { font-size: 13px; color: #cbd5e1; max-width: 440px; line-height: 1.6; margin-bottom: 24px; }
+    .start-btn {
+      background: linear-gradient(135deg, #e50914, #ff4d6d); color: #fff; border: 2px solid #fff;
+      padding: 14px 38px; border-radius: 999px; font-size: 16px; font-weight: 900;
+      cursor: pointer; box-shadow: 0 6px 24px rgba(229, 9, 20, 0.6);
+    }
+    .start-btn:active { transform: scale(0.95); }
 
-    /* Story / Toast Banner */
+    /* 3. TOP-LEFT GTA MINIMAP */
+    #minimapWrap {
+      position: fixed; top: 10px; left: 10px; z-index: 20;
+      width: 112px; height: 112px; border-radius: 14px; overflow: hidden;
+      border: 2px solid #e50914; background: rgba(8, 12, 22, 0.88);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+    }
+    #minimapCanvas { width: 112px; height: 112px; display: block; }
+    .map-label {
+      position: absolute; bottom: 2px; left: 0; right: 0; text-align: center;
+      font-size: 9px; font-weight: 800; color: #ffd166; background: rgba(0,0,0,0.65);
+    }
+
+    /* 4. GTA MISSION & STATS HUD (TOP RIGHT) */
+    #hudRight {
+      position: fixed; top: 10px; right: 10px; z-index: 20;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+      max-width: calc(100vw - 140px);
+    }
+    .stats-bar {
+      background: rgba(10, 12, 22, 0.85); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px; padding: 6px 12px; display: flex; gap: 12px;
+      font-size: 12px; font-weight: 800; backdrop-filter: blur(5px);
+    }
+    .stat-money { color: #22c55e; }
+    .stat-subs { color: #ff4d6d; }
+    .mission-box {
+      background: rgba(15, 18, 30, 0.9); border-left: 4px solid #facc15;
+      border-radius: 8px; padding: 7px 11px; font-size: 11px; color: #f8fafc;
+      max-width: 260px; box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    }
+    .mission-head { color: #facc15; font-weight: 900; font-size: 10px; letter-spacing: 1px; margin-bottom: 2px; }
+
+    /* MISSION PASSED BANNER */
+    #missionPassed {
+      position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+      z-index: 50; text-align: center; pointer-events: none; opacity: 0;
+      transition: all 0.35s ease;
+    }
+    #missionPassed.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .mp-title {
+      font-size: 32px; font-weight: 900; color: #facc15;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.9), 0 0 15px rgba(250,204,21,0.6);
+    }
+    .mp-sub { font-size: 15px; font-weight: 800; color: #4ade80; text-shadow: 0 2px 8px #000; }
+
+    /* TOAST DIALOGUE */
     #toast {
-      position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92); border: 1px solid #08d9d6;
-      padding: 10px 16px; border-radius: 12px; font-size: 13px;
-      max-width: 88vw; text-align: center; z-index: 15;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.5); transition: opacity 0.3s;
+      position: fixed; bottom: 145px; left: 50%; transform: translateX(-50%);
+      background: rgba(8, 12, 22, 0.92); border: 1px solid #08d9d6;
+      padding: 8px 14px; border-radius: 10px; font-size: 12px; text-align: center;
+      max-width: 86vw; z-index: 25; pointer-events: none;
     }
 
-    /* Mobile Controls */
+    /* MOBILE CONTROLS */
     #joystickZone {
-      position: fixed; bottom: 22px; left: 22px; width: 116px; height: 116px;
+      position: fixed; bottom: 18px; left: 18px; width: 110px; height: 110px;
       border-radius: 50%; background: rgba(255,255,255,0.12);
-      border: 2px solid rgba(255,255,255,0.28); z-index: 12;
+      border: 2px solid rgba(255,255,255,0.28); z-index: 22;
       display: flex; align-items: center; justify-content: center;
     }
     #joystickKnob {
-      width: 48px; height: 48px; border-radius: 50%;
-      background: rgba(8, 217, 214, 0.85); box-shadow: 0 0 12px rgba(8,217,214,0.6);
-      transform: translate(0px, 0px);
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(229, 9, 20, 0.88); box-shadow: 0 0 12px rgba(229,9,20,0.65);
+      pointer-events: none;
     }
 
+    .right-controls {
+      position: fixed; bottom: 20px; right: 18px; z-index: 22;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+    }
+    .phone-btn {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 2px solid #08d9d6; color: #fff; font-weight: 900; font-size: 11px;
+      cursor: pointer; box-shadow: 0 4px 16px rgba(8,217,214,0.4);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .phone-btn:active { transform: scale(0.92); }
     #interactBtn {
-      position: fixed; bottom: 38px; right: 24px; z-index: 12;
-      background: linear-gradient(135deg, #ff2e63, #ff6b35); color: #fff;
-      border: 2px solid #fff; padding: 14px 22px; border-radius: 999px;
-      font-weight: 900; font-size: 14px; cursor: pointer;
-      box-shadow: 0 6px 20px rgba(255,46,99,0.5); display: none;
+      background: linear-gradient(135deg, #e50914, #ff6b35); color: #fff;
+      border: 2px solid #fff; padding: 12px 18px; border-radius: 999px;
+      font-weight: 900; font-size: 12px; cursor: pointer; display: none;
+      box-shadow: 0 6px 18px rgba(229,9,20,0.55);
     }
-    #interactBtn:active { transform: scale(0.94); }
-
-    .look-hint {
-      position: fixed; bottom: 10px; right: 20px; font-size: 11px;
-      color: rgba(255,255,255,0.6); pointer-events: none; z-index: 10;
+    #dismountBtn {
+      background: #f59e0b; color: #000; border: 2px solid #fff;
+      padding: 10px 16px; border-radius: 999px; font-weight: 900; font-size: 12px;
+      cursor: pointer; display: none;
     }
 
-    /* Laptop / YouTube Studio Modal */
-    .modal {
-      position: fixed; inset: 0; background: rgba(5, 8, 18, 0.88);
-      backdrop-filter: blur(8px); z-index: 30; display: none;
-      align-items: center; justify-content: center; padding: 14px;
+    /* 5. FIRST PHONE SMARTPHONE UI */
+    #phoneModal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(6px); z-index: 60; display: none;
+      align-items: center; justify-content: center; padding: 12px;
     }
-    .modal-card {
-      background: #14192d; border: 2px solid #ff2e63; border-radius: 16px;
-      width: 100%; max-width: 460px; padding: 18px; position: relative;
-      box-shadow: 0 0 30px rgba(255,46,99,0.35);
+    .phone-frame {
+      width: 290px; height: 500px; max-height: 92vh;
+      background: #0a0a0f; border: 6px solid #27272a; border-radius: 30px;
+      overflow: hidden; display: flex; flex-direction: column; position: relative;
+      box-shadow: 0 0 35px rgba(229, 9, 20, 0.45);
     }
-    .modal-title { font-size: 18px; font-weight: 900; color: #ff4d6d; margin-bottom: 6px; }
-    .modal-sub { font-size: 12px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.4; }
-    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .action-btn {
-      background: #1e293b; border: 1px solid #08d9d6; color: #fff;
-      padding: 11px 10px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
+    .phone-notch {
+      height: 22px; background: #000; display: flex; justify-content: space-between;
+      align-items: center; padding: 0 14px; font-size: 10px; color: #cbd5e1;
     }
-    .action-btn:active { background: #08d9d6; color: #000; }
-    .live-box {
-      background: #0b0f1e; border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 10px; padding: 10px; height: 110px; overflow-y: auto;
-      font-size: 12px; margin-bottom: 12px; display: none;
+    /* Favourite Wallpaper Background */
+    .phone-screen {
+      flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column;
+      background: radial-gradient(circle at 20% 20%, #e50914 0%, #3b0764 45%, #090d16 100%);
+      position: relative;
     }
-    .chat-line { margin-bottom: 4px; }
-    .chat-user { color: #08d9d6; font-weight: 700; }
-    .close-btn {
-      width: 100%; background: #ef233c; color: #fff; border: none;
-      padding: 10px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer;
+    .wallpaper-badge {
+      text-align: center; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px; padding: 10px; margin-bottom: 12px;
     }
+    .wp-time { font-size: 26px; font-weight: 900; letter-spacing: 1px; }
+    .wp-quote { font-size: 10px; color: #ffd166; margin-top: 2px; }
 
-    /* Start Overlay */
-    #startOverlay {
-      position: fixed; inset: 0; background: radial-gradient(circle at center, #1e1b4b, #090d16);
-      z-index: 40; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; text-align: center; padding: 20px;
+    .app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .app-tile {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 14px; padding: 12px 8px; text-align: center; cursor: pointer;
+      color: #fff; font-weight: 800; font-size: 12px;
     }
-    #startOverlay h1 { font-size: 26px; color: #ff2e63; margin-bottom: 10px; }
-    #startOverlay p { font-size: 13px; color: #e2e8f0; max-width: 420px; line-height: 1.5; margin-bottom: 20px; }
-    #playNowBtn {
-      background: linear-gradient(135deg, #ff2e63, #ff6b35); color: #fff; border: none;
-      padding: 14px 34px; border-radius: 999px; font-size: 16px; font-weight: 900;
-      box-shadow: 0 6px 20px rgba(255,46,99,0.5); cursor: pointer;
+    .app-tile:active { background: #e50914; }
+    .app-sub { font-size: 10px; color: #94a3b8; font-weight: 600; margin-top: 3px; }
+
+    .phone-subview { display: none; flex-direction: column; gap: 8px; }
+    .contact-card {
+      background: rgba(10, 14, 26, 0.9); border: 1px solid #08d9d6;
+      border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .c-name { font-size: 13px; font-weight: 800; }
+    .c-num { font-size: 10px; color: #94a3b8; }
+    .call-btn {
+      background: #22c55e; color: #000; border: none; padding: 7px 12px;
+      border-radius: 999px; font-weight: 900; font-size: 11px; cursor: pointer;
+    }
+    .call-banner {
+      background: #064e3b; border: 1px solid #34d399; border-radius: 12px;
+      padding: 10px; font-size: 11px; line-height: 1.4; display: none;
+    }
+    .phone-close {
+      background: #18181b; color: #fff; border: none; border-top: 1px solid #333;
+      padding: 10px; font-weight: 800; font-size: 12px; cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <!-- Start Screen -->
-  <div id="startOverlay">
-    <h1>TRIGGERED INSAAN 3D LIFE</h1>
-    <p>
-      <strong>Level 1: 9-to-5 Job & First Video Struggle</strong><br><br>
-      अपने 3D घर में घूमें! लैपटॉप पर जाकर वीडियो अपलोड और लाइवस्ट्रीम करें, डाइनिंग टेबल पर खाना खाएं, और पापा (फोन चलाते हुए), मम्मी व फुकरा इंसान से बात करें!
-    </p>
-    <button id="playNowBtn">3D घर में एंट्री करें (PLAY)</button>
-  </div>
-
-  <!-- HUD -->
-  <div class="hud">
-    <div class="panel">
-      <div class="stats-row">
-        <span class="lvl" id="lvlText">Lvl 1: Job & Struggle</span>
-        <span class="subs" id="subsText">Subs: 0</span>
-        <span class="views" id="viewsText">Views: 0</span>
-      </div>
-      <div class="bars">
-        <div class="bar-wrap"><div class="bar-label">Hunger</div><div class="bar-bg"><div class="bar-fill" id="hungerFill"></div></div></div>
-        <div class="bar-wrap"><div class="bar-label">Energy</div><div class="bar-bg"><div class="bar-fill" id="energyFill"></div></div></div>
-        <div class="bar-wrap"><div class="bar-label">Happy</div><div class="bar-bg"><div class="bar-fill" id="happyFill"></div></div></div>
-      </div>
+  <!-- 1. KS GAMES RED & BLACK SPLASH -->
+  <div id="ksSplash">
+    <div class="ks-logo-box">
+      <div class="ks-title">KS GAMES</div>
+      <div class="ks-sub">PRESENTS</div>
     </div>
   </div>
 
-  <!-- Status Toast -->
-  <div id="toast">घर में स्वागत है! लैपटॉप, टेबल या फैमिली के पास जाएं।</div>
+  <!-- 2. WELCOME SCREEN -->
+  <div id="welcomeScreen">
+    <div class="welcome-tag">KS GAMES ORIGINAL 3D SIMULATOR</div>
+    <div class="welcome-title">Welcome to the Triggered Insaan Life</div>
+    <div class="welcome-desc">
+      Unke pehle ghar, Delhi ki gali, 4 saal ki IIIT Delhi engineering, 9-to-5 job, first cycle, first phone aur pehle fan meet-up tak ka poora emotional safar!
+    </div>
+    <button class="start-btn" id="enterGameBtn">PLAY LIFE STORY</button>
+  </div>
 
-  <!-- Mobile Controls -->
+  <!-- 3. TOP-LEFT GTA MINIMAP -->
+  <div id="minimapWrap">
+    <canvas id="minimapCanvas" width="112" height="112"></canvas>
+    <div class="map-label">DELHI GALI MAP</div>
+  </div>
+
+  <!-- 4. TOP-RIGHT HUD & GTA MISSION -->
+  <div id="hudRight">
+    <div class="stats-bar">
+      <span class="stat-money" id="moneyTxt">Rs. 500</span>
+      <span class="stat-subs" id="subsTxt">Subs: 0</span>
+    </div>
+    <div class="mission-box">
+      <div class="mission-head" id="missionTitle">MISSION 1 / 6</div>
+      <div id="missionDesc">Mummy ji aur Papa ji ke pair chhukar Good Morning bolo!</div>
+    </div>
+  </div>
+
+  <!-- MISSION PASSED BANNER -->
+  <div id="missionPassed">
+    <div class="mp-title">MISSION PASSED!</div>
+    <div class="mp-sub" id="mpReward">+Rs. 500 Saved</div>
+  </div>
+
+  <!-- DIALOGUE TOAST -->
+  <div id="toast">First Ghar mein subah ho gayi hai! Mummy ji aur Papa ji se milo.</div>
+
+  <!-- CONTROLS -->
   <div id="joystickZone"><div id="joystickKnob"></div></div>
-  <button id="interactBtn">INTERACT</button>
-  <div class="look-hint">दाईं स्क्रीन स्वाइप करें = चारों तरफ देखें</div>
+  <div class="right-controls">
+    <button id="dismountBtn">CYCLE SE UTRO</button>
+    <button id="interactBtn">INTERACT</button>
+    <button class="phone-btn" id="openPhoneBtn">FIRST<br>PHONE</button>
+  </div>
 
-  <!-- Laptop YouTube Studio Modal -->
-  <div class="modal" id="laptopModal">
-    <div class="modal-card">
-      <div class="modal-title">YouTube Studio & Live Insaan PC</div>
-      <div class="modal-sub" id="laptopHint">वीडियो का टॉपिक चुनें या लाइवस्ट्रीम शुरू करें (Energy -20, Hunger -15)</div>
-      <div class="btn-grid">
-        <button class="action-btn" onclick="uploadVideo('Clean Roast Video')">Roast Video</button>
-        <button class="action-btn" onclick="uploadVideo('Childhood Storytime')">Storytime</button>
-        <button class="action-btn" onclick="uploadVideo('Minecraft / Horror Gaming')">Gaming Video</button>
-        <button class="action-btn" onclick="startLivestream()">Start Livestream</button>
+  <!-- 5. FIRST PHONE MODAL -->
+  <div id="phoneModal">
+    <div class="phone-frame">
+      <div class="phone-notch"><span>4G Jio</span><span>First Phone</span><span>86%</span></div>
+      <div class="phone-screen">
+        <!-- Home View -->
+        <div id="phoneHome">
+          <div class="wallpaper-badge">
+            <div class="wp-time">08:30 AM</div>
+            <div class="wp-quote">Fav Wallpaper: "Never Give Up - Roast & Smile"</div>
+          </div>
+          <div class="app-grid">
+            <div class="app-tile" onclick="openPhoneTab('contacts')">CONTACTS<div class="app-sub">Mummy, Papa, Bhai</div></div>
+            <div class="app-tile" onclick="openPhoneTab('youtube')">YOUTUBE<div class="app-sub">Record & Upload</div></div>
+            <div class="app-tile" onclick="openPhoneTab('bank')">MONEY SAVE<div class="app-sub" id="phoneBankTxt">Rs. 500</div></div>
+            <div class="app-tile" onclick="openPhoneTab('missions')">MISSIONS<div class="app-sub">GTA Story Guide</div></div>
+          </div>
+        </div>
+
+        <!-- Contacts View -->
+        <div id="tabContacts" class="phone-subview">
+          <div class="contact-card">
+            <div><div class="c-name">Mummy Ji (Housewife)</div><div class="c-num">+91 98100-XXXXX</div></div>
+            <button class="call-btn" onclick="callFamily('mummy')">CALL</button>
+          </div>
+          <div class="contact-card">
+            <div><div class="c-name">Papa Ji (Office)</div><div class="c-num">+91 98111-XXXXX</div></div>
+            <button class="call-btn" onclick="callFamily('papa')">CALL</button>
+          </div>
+          <div class="contact-card">
+            <div><div class="c-name">Abhishek (Bhai)</div><div class="c-num">+91 98122-XXXXX</div></div>
+            <button class="call-btn" onclick="callFamily('bhai')">CALL</button>
+          </div>
+          <div class="call-banner" id="callBanner"></div>
+          <button class="app-tile" onclick="openPhoneTab('home')">Back to Home</button>
+        </div>
+
+        <!-- YouTube View -->
+        <div id="tabYoutube" class="phone-subview">
+          <div class="wallpaper-badge">
+            <div class="c-name">Triggered Insaan Channel</div>
+            <div class="wp-quote" id="ytStatsTxt">Subs: 0 | Gear: First Phone</div>
+          </div>
+          <button class="app-tile" onclick="shootUploadVideo('First Clean Roast')">Shoot & Upload Roast Video</button>
+          <button class="app-tile" onclick="shootUploadVideo('College Storytime')">Shoot Storytime Video</button>
+          <button class="app-tile" onclick="openPhoneTab('home')">Back to Home</button>
+        </div>
+
+        <!-- Bank / Money Save View -->
+        <div id="tabBank" class="phone-subview">
+          <div class="wallpaper-badge">
+            <div class="c-name">Total Saved Money</div>
+            <div class="wp-time" id="bankBalanceBig" style="color:#4ade80;">Rs. 500</div>
+            <div class="wp-quote">Job aur YouTube se paise save karo!</div>
+          </div>
+          <button class="app-tile" id="buyMicBtn" onclick="buyGear('mic', 2000)">Buy Boya Mic (Rs. 2,000)<div class="app-sub">2x Faster Subs!</div></button>
+          <button class="app-tile" id="buyLapBtn" onclick="buyGear('laptop', 8000)">Buy Editing Laptop (Rs. 8,000)<div class="app-sub">5x Viral Boost!</div></button>
+          <button class="app-tile" onclick="openPhoneTab('home')">Back to Home</button>
+        </div>
+
+        <!-- Missions List View -->
+        <div id="tabMissions" class="phone-subview">
+          <div class="wallpaper-badge" style="text-align:left; font-size:11px; line-height:1.5;">
+            <strong>GTA Life Story Missions:</strong><br>
+            1. Mummy & Papa ke pair chhuo<br>
+            2. Cycle se IIIT College jao<br>
+            3. 9-to-5 Job karke paise save karo<br>
+            4. First Phone se pehli video upload karo<br>
+            5. Phone par Family ko call karo<br>
+            6. Park mein First Fan Meet-up karo!
+          </div>
+          <button class="app-tile" onclick="openPhoneTab('home')">Back to Home</button>
+        </div>
       </div>
-      <div class="live-box" id="liveChatBox"></div>
-      <button class="close-btn" onclick="closeLaptop()">लैपटॉप बंद करें</button>
+      <button class="phone-close" id="closePhoneBtn">PHONE BAND KAREIN</button>
     </div>
   </div>
 
-  <!-- Three.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // --- GAME STATE ---
-    let level = 1;
+    // --- SPLASH & WELCOME FLOW ---
+    setTimeout(() => {
+      const sp = document.getElementById('ksSplash');
+      sp.style.opacity = '0';
+      setTimeout(() => {
+        sp.style.display = 'none';
+        document.getElementById('welcomeScreen').style.display = 'flex';
+      }, 600);
+    }, 2200);
+
+    // --- SOUND & VOICE ENGINE ---
+    let audioCtx = null;
+    function playTone(freq, dur = 0.15, type = 'sine') {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function speakVoice(text) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'hi-IN'; u.rate = 1.0; u.pitch = 1.0;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    // --- GAME STATE & MISSIONS ---
+    let money = 500;
     let subs = 0;
-    let views = 0;
-    let hunger = 90;
-    let energy = 95;
-    let happiness = 60;
-    let isModalOpen = false;
+    let hasMic = false, hasLaptop = false;
+    let touchedMummy = false, touchedPapa = false;
+    let missionStep = 1; // 1 to 6, 7 = Free Roam Legend
+    let isRidingCycle = false;
+    let isUIBlocking = true;
     let currentTarget = null;
-    let liveInterval = null;
 
-    // --- THREE.JS SETUP ---
+    const MISSIONS = {
+      1: { title: 'MISSION 1 / 6: MORNING SANSKAR', desc: 'First Ghar mein Mummy ji aur Papa ji ke pair chhukar Good Morning bolo!', target: { x: 0, z: 22 } },
+      2: { title: 'MISSION 2 / 6: 4 SAAL B.TECH', desc: 'Bahar gali mein apni First Cycle lo aur IIIT Delhi College (Blue on Map) jao!', target: { x: -24, z: -6 } },
+      3: { title: 'MISSION 3 / 6: 9-TO-5 JOB & SAVINGS', desc: '9-to-5 Office (Orange on Map) jao aur apni pehli salary save karo!', target: { x: 24, z: -6 } },
+      4: { title: 'MISSION 4 / 6: FIRST VIDEO', desc: 'Apna FIRST PHONE kholo aur YouTube par pehli video shoot & upload karo!', target: { x: 0, z: 20 } },
+      5: { title: 'MISSION 5 / 6: FAMILY SUPPORT CALL', desc: 'First Phone ke Contacts mein jakar Mummy, Papa ya Bhai ko call karo!', target: { x: 0, z: 20 } },
+      6: { title: 'MISSION 6 / 6: FIRST FAN MEET-UP', desc: 'Viral ho gaye! Meet-up Park (Pink on Map) jakar apne pehle fans se milo!', target: { x: 0, z: -24 } },
+      7: { title: 'FREE ROAM LEGEND MODE', desc: 'Saare Missions Complete! Gali ghoomo, paise save karo aur 10M+ tak pahuncho!', target: null }
+    };
+
+    function completeMission(nextStep, rewardRs, rewardSubs, msg) {
+      if (missionStep >= nextStep) return;
+      missionStep = nextStep;
+      money += rewardRs;
+      subs += rewardSubs;
+      playTone(523, 0.15, 'triangle');
+      setTimeout(() => playTone(659, 0.15, 'triangle'), 140);
+      setTimeout(() => playTone(784, 0.35, 'triangle'), 280);
+
+      const mp = document.getElementById('missionPassed');
+      document.getElementById('mpReward').textContent = `+Rs. ${rewardRs} Saved` + (rewardSubs ? ` | +${rewardSubs} Subs` : '');
+      mp.classList.add('show');
+      setTimeout(() => mp.classList.remove('show'), 2600);
+
+      showToast(msg);
+      updateHUD();
+    }
+
+    // --- THREE.JS OPEN-WORLD 3D DELHI GALI ---
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x111625);
+    scene.background = new THREE.Color(0x87ceeb); // Realistic Morning Delhi Sky
+    scene.fog = new THREE.Fog(0x87ceeb, 28, 72);
 
-    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 60);
-    camera.position.set(0, 1.65, 5.5);
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 1.65, 25);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // Smooth on budget phones
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.domElement.className = 'webgl';
     document.body.appendChild(renderer.domElement);
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-    scene.add(ambientLight);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const sun = new THREE.DirectionalLight(0xfff7ed, 0.9);
+    sun.position.set(18, 30, 15);
+    scene.add(sun);
 
-    const ceilingLight = new THREE.PointLight(0xfff5e4, 0.9, 20);
-    ceilingLight.position.set(0, 3.8, 0);
-    scene.add(ceilingLight);
-
-    const rgbLight = new THREE.PointLight(0xff2e63, 0.8, 8);
-    rgbLight.position.set(-4.5, 2.2, -4.5);
-    scene.add(rgbLight);
-
-    // Helper: Create Floating Text Label Sprite
-    function makeLabel(text, bgColor = '#0f172a') {
-      const c = document.createElement('canvas');
-      c.width = 320; c.height = 72;
+    function makeLabel(text, bg = '#0f172a', border = '#facc15') {
+      const c = document.createElement('canvas'); c.width = 360; c.height = 74;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = bgColor;
-      ctx.fillRect(0, 0, 320, 72);
-      ctx.strokeStyle = '#08d9d6';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(2, 2, 316, 68);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 26px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(text, 160, 45);
-      const tex = new THREE.CanvasTexture(c);
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
-      sp.scale.set(1.9, 0.45, 1);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 360, 74);
+      ctx.strokeStyle = border; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 356, 70);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(text, 180, 46);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
+      sp.scale.set(2.4, 0.5, 1);
       return sp;
     }
 
-    // --- 3D HOUSE INTERIOR ---
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(14, 14),
-      new THREE.MeshStandardMaterial({ color: 0x3b332b, roughness: 0.8 })
-    );
-    floor.rotation.x = -Math.PI / 2;
-    scene.add(floor);
+    // Ground & Delhi Gali Roads
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), new THREE.MeshStandardMaterial({ color: 0x4b5563 }));
+    ground.rotation.x = -Math.PI / 2; scene.add(ground);
 
-    const ceiling = new THREE.Mesh(
-      new THREE.PlaneGeometry(14, 14),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
-    );
-    ceiling.rotation.x = Math.PI / 2;
-    ceiling.position.y = 4.2;
-    scene.add(ceiling);
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1f2937 });
+    const mainRoad = new THREE.Mesh(new THREE.PlaneGeometry(80, 7), roadMat);
+    mainRoad.rotation.x = -Math.PI / 2; mainRoad.position.set(0, 0.02, 5); scene.add(mainRoad);
+    const crossRoad = new THREE.Mesh(new THREE.PlaneGeometry(7, 50), roadMat);
+    crossRoad.rotation.x = -Math.PI / 2; crossRoad.position.set(0, 0.02, -5); scene.add(crossRoad);
 
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0xd6cfc7 });
-    function addWall(w, h, x, y, z, ry = 0) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.25), wallMat);
-      m.position.set(x, y, z);
-      m.rotation.y = ry;
-      scene.add(m);
-    }
-    addWall(14, 4.2, 0, 2.1, -7, 0);
-    addWall(14, 4.2, 0, 2.1, 7, 0);
-    addWall(14, 4.2, -7, 2.1, 0, Math.PI / 2);
-    addWall(14, 4.2, 7, 2.1, 0, Math.PI / 2);
-
-    // --- 1. LAPTOP & GAMING DESK (Back-Left) ---
-    const deskGroup = new THREE.Group();
-    deskGroup.position.set(-4.6, 0, -5.2);
-    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 1.2), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-    deskTop.position.y = 0.9;
-    deskGroup.add(deskTop);
-    // Laptop Base & Glowing Screen
-    const lapBase = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.05, 0.45), new THREE.MeshStandardMaterial({ color: 0x475569 }));
-    lapBase.position.set(0, 0.98, 0.1);
-    deskGroup.add(lapBase);
-    const lapScreen = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.04), new THREE.MeshStandardMaterial({ color: 0x08d9d6, emissive: 0x08d9d6, emissiveIntensity: 0.5 }));
-    lapScreen.position.set(0, 1.22, -0.12);
-    deskGroup.add(lapScreen);
-    // RGB Strip
-    const rgbStrip = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.06, 0.06), new THREE.MeshBasicMaterial({ color: 0xff2e63 }));
-    rgbStrip.position.set(0, 0.96, -0.58);
-    deskGroup.add(rgbStrip);
-    const deskLbl = makeLabel('Laptop / Studio', '#881337');
-    deskLbl.position.set(0, 2.1, 0);
-    deskGroup.add(deskLbl);
-    scene.add(deskGroup);
-
-    // --- PLAY BUTTONS ON WALL (Unlockable!) ---
-    const silverBtn = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.06), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.2 }));
-    silverBtn.position.set(-5.3, 2.4, -6.82); silverBtn.visible = false; scene.add(silverBtn);
-
-    const goldBtn = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.06), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.2 }));
-    goldBtn.position.set(-4.5, 2.4, -6.82); goldBtn.visible = false; scene.add(goldBtn);
-
-    const diamondBtn = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.08), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 }));
-    diamondBtn.position.set(-3.7, 2.4, -6.82); diamondBtn.visible = false; scene.add(diamondBtn);
-
-    // --- 2. DINING TABLE & FOOD (Back-Right) ---
-    const diningGroup = new THREE.Group();
-    diningGroup.position.set(4.5, 0, -4.5);
-    const dTable = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 1.5), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-    dTable.position.y = 0.85; diningGroup.add(dTable);
-    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.25, 0.05, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-    plate.position.set(0, 0.94, 0); diningGroup.add(plate);
-    const food = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-    food.position.set(0, 1.02, 0); diningGroup.add(food);
-    const dLbl = makeLabel('Khana Khao', '#7c2d12');
-    dLbl.position.set(0, 1.9, 0); diningGroup.add(dLbl);
-    scene.add(diningGroup);
-
-    // --- 3. SOFA + PAPA WITH PHONE (Left-Center) ---
-    const sofa = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 3.2), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
-    sofa.position.set(-5.4, 0.35, 1.5); scene.add(sofa);
-
-    // Helper: Build Simple 3D Human Character
-    function createCharacter(shirtColor, pantsColor, labelText, sitting = false, hasPhone = false) {
+    // Helper: Simple 3D Human NPC
+    function createNPC(shirt, pants, name) {
       const g = new THREE.Group();
-      const bodyY = sitting ? 0.85 : 1.05;
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.32), new THREE.MeshStandardMaterial({ color: shirtColor }));
-      torso.position.y = bodyY; g.add(torso);
-
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf1c27d }));
-      head.position.y = bodyY + 0.58; g.add(head);
-
-      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.48, sitting ? 0.45 : 0.7, 0.35), new THREE.MeshStandardMaterial({ color: pantsColor }));
-      legs.position.set(0, sitting ? 0.4 : 0.35, sitting ? 0.2 : 0); g.add(legs);
-
-      if (hasPhone) {
-        const phone = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.03), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-        phone.position.set(0.18, bodyY + 0.15, 0.32);
-        phone.rotation.x = -0.5;
-        g.add(phone);
-      }
-
-      const lbl = makeLabel(labelText);
-      lbl.position.y = bodyY + 1.15;
-      g.add(lbl);
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.78, 0.32), new THREE.MeshStandardMaterial({ color: shirt }));
+      torso.position.y = 1.08; g.add(torso);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), new THREE.MeshStandardMaterial({ color: 0xf1c27d }));
+      head.position.y = 1.68; g.add(head);
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.7, 0.32), new THREE.MeshStandardMaterial({ color: pants }));
+      legs.position.y = 0.35; g.add(legs);
+      const lbl = makeLabel(name, '#0f172a', '#08d9d6'); lbl.position.y = 2.35; g.add(lbl);
       return g;
     }
 
-    // Papa sitting on Sofa using Phone
-    const papaNPC = createCharacter(0x0f766e, 0x1e293b, 'Papa (Phone)', true, true);
-    papaNPC.position.set(-5.2, 0.15, 1.5);
-    papaNPC.rotation.y = Math.PI / 2;
-    scene.add(papaNPC);
+    // --- 1. FIRST GHAR (OPEN-FRONT SO NO TELEPORT GLITCH) ---
+    const houseFloor = new THREE.Mesh(new THREE.BoxGeometry(11, 0.1, 11), new THREE.MeshStandardMaterial({ color: 0xd6cfc7 }));
+    houseFloor.position.set(0, 0.05, 22); scene.add(houseFloor);
+    const hWallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7 });
+    const hBack = new THREE.Mesh(new THREE.BoxGeometry(11, 4, 0.3), hWallMat); hBack.position.set(0, 2, 27.4); scene.add(hBack);
+    const hLeft = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4, 11), hWallMat); hLeft.position.set(-5.4, 2, 22); scene.add(hLeft);
+    const hRight = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4, 11), hWallMat); hRight.position.set(5.4, 2, 22); scene.add(hRight);
+    const hRoof = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.3, 11.4), new THREE.MeshStandardMaterial({ color: 0x9a3412 }));
+    hRoof.position.set(0, 4.1, 22); scene.add(hRoof);
+    const hSign = makeLabel('FIRST GHAR (HOME)', '#14532d', '#4ade80'); hSign.position.set(0, 4.9, 16.5); scene.add(hSign);
 
-    // Mummy (Dimple Aunty) near Dining Area
-    const mummyNPC = createCharacter(0xdb2777, 0x831843, 'Dimple Aunty', false, false);
-    mummyNPC.position.set(4.5, 0, -2.6);
-    mummyNPC.rotation.y = Math.PI;
-    scene.add(mummyNPC);
+    // Mummy Ji (Housewife) & Papa Ji (Going to Office)
+    const mummyNPC = createNPC(0xdb2777, 0x831843, 'Mummy Ji (Housewife)');
+    mummyNPC.position.set(-2.5, 0.1, 21.5); scene.add(mummyNPC);
 
-    // Fukra Insaan in Living Room
-    const fukraNPC = createCharacter(0x2563eb, 0x0f172a, 'Fukra Insaan', false, false);
-    fukraNPC.position.set(3.2, 0, 2.2);
-    fukraNPC.rotation.y = -Math.PI / 2;
-    scene.add(fukraNPC);
+    const papaNPC = createNPC(0x0f766e, 0x1e293b, 'Papa Ji (Job)');
+    papaNPC.position.set(2.5, 0.1, 21.5); scene.add(papaNPC);
 
-    // Interactable Points List
+    // --- 2. FIRST CYCLE PARKED OUTSIDE IN GALI ---
+    const cycleGroup = new THREE.Group();
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+    const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.06, 8, 18), wheelMat); w1.position.set(0, 0.4, -0.65); cycleGroup.add(w1);
+    const w2 = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.06, 8, 18), wheelMat); w2.position.set(0, 0.4, 0.65); cycleGroup.add(w2);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.35), new THREE.MeshStandardMaterial({ color: 0xe50914 }));
+    frame.position.set(0, 0.65, 0); cycleGroup.add(frame);
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.06, 0.06), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+    handle.position.set(0, 1.02, -0.52); cycleGroup.add(handle);
+    const cycLbl = makeLabel('FIRST CYCLE', '#0c4a6e', '#38bdf8'); cycLbl.position.set(0, 1.75, 0); cycleGroup.add(cycLbl);
+    cycleGroup.position.set(4.2, 0, 13.5);
+    scene.add(cycleGroup);
+
+    // First-person Cycle Handlebar (attached to camera when riding)
+    const fpHandle = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.05, 0.05), new THREE.MeshStandardMaterial({ color: 0xe50914 }));
+    fpHandle.position.set(0, -0.45, -0.75); fpHandle.visible = false;
+    camera.add(fpHandle);
+    scene.add(camera);
+
+    // --- 3. DELHI GALI NEIGHBOUR HOUSES & TREES ---
+    function addNeighbourHouse(x, z, color) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(8, 5.5, 8), new THREE.MeshStandardMaterial({ color }));
+      b.position.set(x, 2.75, z); scene.add(b);
+    }
+    addNeighbourHouse(-15, 20, 0xfde68a);
+    addNeighbourHouse(15, 20, 0xfecdd3);
+    addNeighbourHouse(-28, 20, 0xddd6fe);
+    addNeighbourHouse(28, 20, 0xbae6fd);
+
+    function addTree(x, z) {
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      tr.position.set(x, 1.1, z); scene.add(tr);
+      const lf = new THREE.Mesh(new THREE.SphereGeometry(1.3, 10, 10), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+      lf.position.set(x, 2.8, z); scene.add(lf);
+    }
+    addTree(-9, 11); addTree(10, 11); addTree(-12, -2); addTree(12, -2); addTree(-8, -22); addTree(8, -22);
+
+    // --- 4. IIIT DELHI COLLEGE (LEFT) ---
+    const collegeBldg = new THREE.Mesh(new THREE.BoxGeometry(12, 7, 10), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
+    collegeBldg.position.set(-24, 3.5, -13); scene.add(collegeBldg);
+    const colLbl = makeLabel('IIIT DELHI (4 Yrs B.Tech)', '#1e3a8a', '#60a5fa');
+    colLbl.position.set(-24, 8.2, -8); scene.add(colLbl);
+
+    // --- 5. 9-TO-5 JOB OFFICE (RIGHT) ---
+    const officeBldg = new THREE.Mesh(new THREE.BoxGeometry(12, 9, 10), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+    officeBldg.position.set(24, 4.5, -13); scene.add(officeBldg);
+    const offLbl = makeLabel('9-to-5 JOB OFFICE', '#7c2d12', '#fb923c');
+    offLbl.position.set(24, 10.2, -8); scene.add(offLbl);
+
+    // --- 6. FIRST FAN MEET-UP PARK (STRAIGHT AHEAD) ---
+    const parkGrass = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+    parkGrass.rotation.x = -Math.PI / 2; parkGrass.position.set(0, 0.03, -27); scene.add(parkGrass);
+    const stage = new THREE.Mesh(new THREE.BoxGeometry(6, 0.6, 3), new THREE.MeshStandardMaterial({ color: 0xbe123c }));
+    stage.position.set(0, 0.3, -29); scene.add(stage);
+    const parkLbl = makeLabel('FIRST FAN MEET-UP PARK', '#831843', '#f472b6');
+    parkLbl.position.set(0, 3.2, -28); scene.add(parkLbl);
+
+    // Fans in Park
+    const fan1 = createNPC(0x3b82f6, 0x111827, 'Fan 1'); fan1.position.set(-2.2, 0, -24.5); scene.add(fan1);
+    const fan2 = createNPC(0xfacc15, 0x111827, 'Fan 2'); fan2.position.set(2.2, 0, -24.5); scene.add(fan2);
+
+    // --- INTERACTABLES ---
     const interactables = [
-      { id: 'laptop', pos: new THREE.Vector3(-4.6, 0, -5.2), label: 'USE LAPTOP / LIVE', dist: 2.8 },
-      { id: 'food', pos: new THREE.Vector3(4.5, 0, -4.5), label: 'KHANA KHAO (+Hunger)', dist: 2.6 },
-      { id: 'papa', pos: papaNPC.position, label: 'PAPA SE BAAT KARO', dist: 2.5 },
-      { id: 'mummy', pos: mummyNPC.position, label: 'MUMMY SE BAAT KARO', dist: 2.5 },
-      { id: 'fukra', pos: fukraNPC.position, label: 'FUKRA COLLAB / TALK', dist: 2.5 }
+      { id: 'mummy', pos: mummyNPC.position, label: 'MUMMY KE PAIR CHHUO', dist: 2.8 },
+      { id: 'papa', pos: papaNPC.position, label: 'PAPA KE PAIR CHHUO', dist: 2.8 },
+      { id: 'cycle', pos: cycleGroup.position, label: 'FIRST CYCLE CHALAO', dist: 2.8 },
+      { id: 'college', pos: new THREE.Vector3(-24, 0, -6.5), label: 'B.TECH CLASS ATTEND KARO', dist: 4.5 },
+      { id: 'office', pos: new THREE.Vector3(24, 0, -6.5), label: '9-to-5 JOB SHIFT (+Rs. 3000)', dist: 4.5 },
+      { id: 'meetup', pos: new THREE.Vector3(0, 0, -24), label: 'FIRST FAN MEET-UP KARO!', dist: 4.5 }
     ];
 
-    // --- CONTROLS (Mobile Joystick + Touch Look) ---
-    let moveX = 0, moveZ = 0;
-    let yaw = 0, pitch = 0;
-
+    // --- ZERO-GLITCH MOBILE CONTROLS ---
+    let moveX = 0, moveZ = 0, yaw = 0, pitch = 0;
     const joyZone = document.getElementById('joystickZone');
     const joyKnob = document.getElementById('joystickKnob');
-    let joyTouchId = null;
+    let joyId = null, lookId = null, lx = 0, ly = 0;
 
-    joyZone.addEventListener('touchstart', (e) => {
-      e.stopPropagation();
-      joyTouchId = e.changedTouches[0].identifier;
-    });
-    joyZone.addEventListener('touchmove', (e) => {
-      e.stopPropagation();
+    joyZone.addEventListener('touchstart', e => {
+      e.preventDefault(); e.stopPropagation();
+      if (joyId === null) joyId = e.changedTouches[0].identifier;
+    }, { passive: false });
+
+    joyZone.addEventListener('touchmove', e => {
+      e.preventDefault(); e.stopPropagation();
       for (let t of e.changedTouches) {
-        if (t.identifier === joyTouchId) {
-          const rect = joyZone.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          let dx = t.clientX - cx;
-          let dy = t.clientY - cy;
-          const maxR = 38;
-          const d = Math.hypot(dx, dy);
+        if (t.identifier === joyId) {
+          const r = joyZone.getBoundingClientRect();
+          let dx = t.clientX - (r.left + r.width / 2);
+          let dy = t.clientY - (r.top + r.height / 2);
+          const maxR = 36, d = Math.hypot(dx, dy);
           if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
           joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-          moveX = dx / maxR;
-          moveZ = dy / maxR;
+          moveX = dx / maxR; moveZ = dy / maxR;
         }
       }
-    });
-    joyZone.addEventListener('touchend', () => {
-      joyTouchId = null; moveX = 0; moveZ = 0;
-      joyKnob.style.transform = 'translate(0px, 0px)';
-    });
+    }, { passive: false });
 
-    // Swipe anywhere else to look around
-    let lookTouchId = null, lastX = 0, lastY = 0;
-    window.addEventListener('touchstart', (e) => {
-      if (isModalOpen) return;
+    function endJoy(e) {
       for (let t of e.changedTouches) {
-        if (t.clientX > window.innerWidth * 0.35 && lookTouchId === null) {
-          lookTouchId = t.identifier; lastX = t.clientX; lastY = t.clientY;
+        if (t.identifier === joyId) {
+          joyId = null; moveX = 0; moveZ = 0;
+          joyKnob.style.transform = 'translate(0px, 0px)';
         }
       }
-    });
-    window.addEventListener('touchmove', (e) => {
-      if (isModalOpen) return;
-      for (let t of e.changedTouches) {
-        if (t.identifier === lookTouchId) {
-          yaw -= (t.clientX - lastX) * 0.0055;
-          pitch = Math.max(-0.6, Math.min(0.6, pitch - (t.clientY - lastY) * 0.004));
-          lastX = t.clientX; lastY = t.clientY;
-        }
-      }
-    });
-    window.addEventListener('touchend', (e) => {
-      for (let t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null;
-    });
+    }
+    joyZone.addEventListener('touchend', endJoy);
+    joyZone.addEventListener('touchcancel', endJoy);
 
-    // Keyboard fallback (if tested on Laptop)
+    window.addEventListener('touchstart', e => {
+      if (isUIBlocking || e.target.closest('button, #joystickZone, .phone-frame')) return;
+      for (let t of e.changedTouches) {
+        if (lookId === null && t.identifier !== joyId) { lookId = t.identifier; lx = t.clientX; ly = t.clientY; }
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', e => {
+      if (isUIBlocking || lookId === null) return;
+      for (let t of e.changedTouches) {
+        if (t.identifier === lookId) {
+          yaw -= (t.clientX - lx) * 0.0052;
+          pitch = Math.max(-0.5, Math.min(0.5, pitch - (t.clientY - ly) * 0.004));
+          lx = t.clientX; ly = t.clientY;
+        }
+      }
+    }, { passive: true });
+
+    function endLook(e) { for (let t of e.changedTouches) if (t.identifier === lookId) lookId = null; }
+    window.addEventListener('touchend', endLook);
+    window.addEventListener('touchcancel', endLook);
+
     const keys = {};
     window.addEventListener('keydown', e => keys[e.code] = true);
     window.addEventListener('keyup', e => keys[e.code] = false);
 
-    // --- UI & GAMEPLAY FUNCTIONS ---
+    // --- UI & PHONE LOGIC ---
     const toastEl = document.getElementById('toast');
     const interactBtn = document.getElementById('interactBtn');
-    const laptopModal = document.getElementById('laptopModal');
-    const liveChatBox = document.getElementById('liveChatBox');
+    const dismountBtn = document.getElementById('dismountBtn');
+    const phoneModal = document.getElementById('phoneModal');
 
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.style.opacity = '1';
-    }
-
+    function showToast(m) { toastEl.textContent = m; }
     function fmt(n) {
       if (n >= 1000000) return (n / 1000000).toFixed(2) + 'M';
       if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
@@ -438,180 +631,212 @@
     }
 
     function updateHUD() {
-      const lvlNames = [
-        'Lvl 1: Job & Struggle',
-        'Lvl 2: First Viral Roast',
-        'Lvl 3: Silver Era (100K+)',
-        'Lvl 4: Gold & Live Insaan (1M+)',
-        'Lvl 5: Diamond Legend (10M+)'
-      ];
-      document.getElementById('lvlText').textContent = lvlNames[Math.min(level - 1, 4)];
-      document.getElementById('subsText').textContent = 'Subs: ' + fmt(subs);
-      document.getElementById('viewsText').textContent = 'Views: ' + fmt(views);
-      document.getElementById('hungerFill').style.width = hunger + '%';
-      document.getElementById('energyFill').style.width = energy + '%';
-      document.getElementById('happyFill').style.width = happiness + '%';
+      document.getElementById('moneyTxt').textContent = 'Rs. ' + money.toLocaleString('en-IN');
+      document.getElementById('subsTxt').textContent = 'Subs: ' + fmt(subs);
+      document.getElementById('phoneBankTxt').textContent = 'Rs. ' + money.toLocaleString('en-IN');
+      document.getElementById('bankBalanceBig').textContent = 'Rs. ' + money.toLocaleString('en-IN');
+      document.getElementById('ytStatsTxt').textContent = `Subs: ${fmt(subs)} | Gear: ${hasLaptop ? 'Laptop' : (hasMic ? 'Phone+Mic' : 'First Phone')}`;
+      const m = MISSIONS[missionStep];
+      document.getElementById('missionTitle').textContent = m.title;
+      document.getElementById('missionDesc').textContent = m.desc;
     }
 
-    function checkProgression() {
-      if (level === 1 && subs >= 1000) {
-        level = 2;
-        showToast('LEVEL 2 UNLOCKED! 9-to-5 जॉब छोड़ी और अब फुल-टाइम YouTube शुरू!');
-      } else if (level === 2 && subs >= 100000) {
-        level = 3; silverBtn.visible = true;
-        showToast('SILVER PLAY BUTTON UNLOCKED! दीवार पर अपना सिल्वर बटन देखो!');
-      } else if (level === 3 && subs >= 1000000) {
-        level = 4; goldBtn.visible = true;
-        showToast('GOLD PLAY BUTTON UNLOCKED! 1 Million पूरा हुआ!');
-      } else if (level === 4 && subs >= 10000000) {
-        level = 5; diamondBtn.visible = true;
-        showToast('DIAMOND PLAY BUTTON! 10M+ Legend Status हासिल हो गया!');
-      }
-    }
-
-    window.uploadVideo = function(topic) {
-      if (energy < 20 || hunger < 15) {
-        showToast('बहुत थक गए हो या भूख लगी है! पहले डाइनिंग टेबल पर खाना खाओ।');
-        closeLaptop();
-        return;
-      }
-      energy = Math.max(0, energy - 20);
-      hunger = Math.max(0, hunger - 15);
-
-      let v = 0, s = 0;
-      if (level === 1) {
-        v = Math.floor(200 + Math.random() * 500);
-        s = Math.floor(150 + Math.random() * 350);
-        showToast(`"${topic}" अपलोड हुआ! अभी सिर्फ ${v} views आए... संघर्ष जारी रखो!`);
-      } else if (level === 2) {
-        v = Math.floor(40000 + Math.random() * 90000);
-        s = Math.floor(25000 + Math.random() * 45000);
-        happiness = Math.min(100, happiness + 15);
-        showToast(`VIRAL! "${topic}" पर ${fmt(v)} views! लोग आपकी कॉमेडी के फैन हो रहे हैं!`);
-      } else {
-        v = Math.floor(1200000 + Math.random() * 3000000);
-        s = Math.floor(600000 + Math.random() * 1800000);
-        happiness = Math.min(100, happiness + 25);
-        showToast(`TRENDING #1! ${fmt(v)} views! Triggered Insaan बहुत खुश हैं!`);
-      }
-      views += v; subs += s;
-      checkProgression();
+    document.getElementById('enterGameBtn').addEventListener('click', () => {
+      document.getElementById('welcomeScreen').style.display = 'none';
+      isUIBlocking = false;
+      playTone(440, 0.15);
       updateHUD();
-      closeLaptop();
+    });
+
+    document.getElementById('openPhoneBtn').addEventListener('click', () => {
+      isUIBlocking = true;
+      phoneModal.style.display = 'flex';
+      openPhoneTab('home');
+      updateHUD();
+    });
+
+    document.getElementById('closePhoneBtn').addEventListener('click', () => {
+      phoneModal.style.display = 'none';
+      isUIBlocking = false;
+    });
+
+    window.openPhoneTab = function(tab) {
+      document.getElementById('phoneHome').style.display = (tab === 'home') ? 'block' : 'none';
+      document.getElementById('tabContacts').style.display = (tab === 'contacts') ? 'flex' : 'none';
+      document.getElementById('tabYoutube').style.display = (tab === 'youtube') ? 'flex' : 'none';
+      document.getElementById('tabBank').style.display = (tab === 'bank') ? 'flex' : 'none';
+      document.getElementById('tabMissions').style.display = (tab === 'missions') ? 'flex' : 'none';
+      document.getElementById('callBanner').style.display = 'none';
     };
 
-    window.startLivestream = function() {
-      if (energy < 25) { showToast('Livestream के लिए कम से कम 25% Energy चाहिए!'); return; }
-      energy = Math.max(0, energy - 25);
-      liveChatBox.style.display = 'block';
-      liveChatBox.innerHTML = '<div class="chat-line"><span class="chat-user">System:</span> LIVE INSAAN स्ट्रीम शुरू हो गई!</div>';
+    window.callFamily = function(who) {
+      const b = document.getElementById('callBanner');
+      b.style.display = 'block';
+      b.innerHTML = 'Calling... Trrring...';
+      playTone(480, 0.25); setTimeout(() => playTone(480, 0.25), 350);
 
-      const msgs = [
-        ['Rohan:', 'Nischay bhaiya OP in the chat!'],
-        ['Ananya:', 'Bhaiya Minecraft khelo please!'],
-        ['Kishu:', 'Big fan bhaiya, aapki journey inspiring hai!'],
-        ['GamerBoy:', 'Superchat! Fukra bhai ko bulao!'],
-        ['Priya:', 'Hahaha best comedy ever!']
-      ];
-      let count = 0;
-      clearInterval(liveInterval);
-      liveInterval = setInterval(() => {
-        const m = msgs[Math.floor(Math.random() * msgs.length)];
-        liveChatBox.innerHTML += `<div class="chat-line"><span class="chat-user">${m[0]}</span> ${m[1]}</div>`;
-        liveChatBox.scrollTop = liveChatBox.scrollHeight;
-        views += level * 18000;
-        subs += level * 6000;
-        happiness = Math.min(100, happiness + 4);
-        checkProgression();
-        updateHUD();
-        count++;
-        if (count >= 6) {
-          clearInterval(liveInterval);
-          showToast('Livestream सुपरहिट रही! ढेर सारे नए सब्सक्राइबर्स मिले!');
+      setTimeout(() => {
+        let line = '';
+        if (who === 'mummy') line = 'Mummy Ji: "Beta time par khana kha lena, aur tension mat lo, sab achha hoga!"';
+        if (who === 'papa') line = 'Papa Ji: "Office mein hoon beta. Agar YouTube mein dil lagta hai toh poori mehnat karo!"';
+        if (who === 'bhai') line = 'Abhishek (Bhai): "Bhai teri roast video mast hai, jaldi naya video daal!"';
+        b.innerHTML = '<strong>Connected (Voice On):</strong><br>' + line;
+        speakVoice(line.split(':')[1]);
+        if (missionStep === 5) {
+          completeMission(6, 1500, 100000, 'Family ka full support mil gaya! Ab Park mein First Fan Meet-up karne jao!');
         }
-      }, 650);
+      }, 750);
     };
 
-    window.closeLaptop = function() {
-      clearInterval(liveInterval);
-      liveChatBox.style.display = 'none';
-      laptopModal.style.display = 'none';
-      isModalOpen = false;
+    window.shootUploadVideo = function(title) {
+      const mult = hasLaptop ? 5 : (hasMic ? 2 : 1);
+      const gainSubs = Math.floor((350 + Math.random() * 450) * mult);
+      const gainRs = Math.floor((200 + Math.random() * 400) * mult);
+      subs += gainSubs; money += gainRs;
+      playTone(620, 0.18, 'triangle');
+      showToast(`"${title}" upload hui! +${fmt(gainSubs)} Subs aur +Rs. ${gainRs} save hue!`);
+      if (missionStep === 4) {
+        completeMission(5, 1000, 2500, 'Pehli video upload ho gayi! Ab Phone ke Contacts se Family ko call karo.');
+      }
+      updateHUD();
     };
 
+    window.buyGear = function(type, cost) {
+      if (money < cost) { showToast(`Itne paise nahi hain! Rs. ${cost} save karo.`); return; }
+      if (type === 'mic' && !hasMic) {
+        money -= cost; hasMic = true;
+        document.getElementById('buyMicBtn').textContent = 'Boya Mic Owned!';
+        showToast('Boya Mic kharid liya! Ab har video par 2x Subscribers milenge!');
+      } else if (type === 'laptop' && !hasLaptop) {
+        money -= cost; hasLaptop = true;
+        document.getElementById('buyLapBtn').textContent = 'Editing Laptop Owned!';
+        showToast('Editing Laptop kharid liya! Ab har video par 5x Viral Boost milega!');
+      }
+      updateHUD();
+    };
+
+    // --- INTERACT BUTTON HANDLER ---
     interactBtn.addEventListener('click', () => {
       if (!currentTarget) return;
-      if (currentTarget.id === 'laptop') {
-        isModalOpen = true;
-        laptopModal.style.display = 'flex';
-      } else if (currentTarget.id === 'food') {
-        hunger = 100; energy = Math.min(100, energy + 40); happiness = Math.min(100, happiness + 10);
-        showToast('मम्मी के हाथ का गरमा-गरम खाना खा लिया! Hunger 100% और Energy फुल!');
+      const id = currentTarget.id;
+
+      if (id === 'mummy') {
+        touchedMummy = true;
+        speakVoice('Jeete raho beta, khush raho');
+        showToast('Aapne Mummy ji ke pair chhue! Mummy ji: "Good Morning beta, jeete raho! Nashta kar lena."');
+        if (touchedMummy && touchedPapa && missionStep === 1) {
+          completeMission(2, 500, 0, 'Morning Sanskar complete! Ab bahar gali se First Cycle lo aur IIIT College jao.');
+        }
+      } else if (id === 'papa') {
+        touchedPapa = true;
+        speakVoice('Good morning beta, padhai aur job par dhyan dena');
+        showToast('Aapne Papa ji ke pair chhue! Papa ji: "Good Morning beta! Main office nikal raha hoon, khyal rakhna."');
+        if (touchedMummy && touchedPapa && missionStep === 1) {
+          completeMission(2, 500, 0, 'Morning Sanskar complete! Ab bahar gali se First Cycle lo aur IIIT College jao.');
+        }
+      } else if (id === 'cycle') {
+        isRidingCycle = true;
+        cycleGroup.visible = false;
+        fpHandle.visible = true;
+        dismountBtn.style.display = 'block';
+        showToast('First Cycle par baith gaye! Ab fast speed se College ya Job Office jao!');
+      } else if (id === 'college') {
+        showToast('IIIT Delhi mein 4 saal ki B.Tech padhai aur exams pure kiye! Sapna abhi bhi YouTube hai.');
+        if (missionStep === 2) {
+          completeMission(3, 1000, 0, 'B.Tech Complete! Ab road ke us paar 9-to-5 Job Office (Orange) jao.');
+        }
+      } else if (id === 'office') {
+        money += 3000;
+        showToast('9-to-5 Corporate Job shift poori! +Rs. 3,000 salary save hui!');
+        if (missionStep === 3) {
+          completeMission(4, 2000, 0, 'Paise save ho gaye! Ab apna FIRST PHONE kholo aur pehli video banao!');
+        }
         updateHUD();
-      } else if (currentTarget.id === 'papa') {
-        happiness = Math.min(100, happiness + 12);
-        showToast(level === 1
-          ? 'पापा (फोन चलाते हुए): "बेटा जॉब के साथ-साथ ये यूट्यूब संभाल लोगे ना?"'
-          : 'पापा (फोन चलाते हुए): "शाबाश बेटा! अभी तुम्हारी वीडियो देख रहा था, बहुत बढ़िया!"');
-        updateHUD();
-      } else if (currentTarget.id === 'mummy') {
-        happiness = Math.min(100, happiness + 15); energy = Math.min(100, energy + 15);
-        showToast('Dimple Aunty: "निश्चय, बहुत देर से एडिटिंग कर रहा है! पहले टेबल पर जाकर खाना खा ले।"');
-        updateHUD();
-      } else if (currentTarget.id === 'fukra') {
-        views += level * 25000; subs += level * 5000; happiness = Math.min(100, happiness + 15);
-        showToast('Fukra Insaan: "भाई एक मस्त Collab चैलेंज करते हैं!" (+Bonus Views & Subs!)');
-        checkProgression(); updateHUD();
+      } else if (id === 'meetup') {
+        speakVoice('Triggered Insaan bhaiya big fan');
+        showToast('FIRST FAN MEET-UP! Fans chillaa rahe hain: "Nischay Bhaiya Big Fan! Aapne kar dikhaya!"');
+        if (missionStep === 6) {
+          completeMission(7, 10000, 1000000, 'LEGEND! Pehle Ghar se First Meet-up tak ka safar pura hua! Free Roam Unlocked!');
+        }
       }
     });
 
-    document.getElementById('playNowBtn').addEventListener('click', () => {
-      document.getElementById('startOverlay').style.display = 'none';
-      updateHUD();
+    dismountBtn.addEventListener('click', () => {
+      isRidingCycle = false;
+      fpHandle.visible = false;
+      dismountBtn.style.display = 'none';
+      cycleGroup.position.set(camera.position.x + 1.2, 0, camera.position.z);
+      cycleGroup.visible = true;
+      showToast('Cycle park kar di!');
     });
+
+    // --- TOP-LEFT GTA MINIMAP RENDERER ---
+    const mapCanvas = document.getElementById('minimapCanvas');
+    const mCtx = mapCanvas.getContext('2d');
+    function drawMinimap() {
+      mCtx.fillStyle = '#0f172a'; mCtx.fillRect(0, 0, 112, 112);
+      const toMapX = x => ((x + 42) / 84) * 112;
+      const toMapZ = z => ((z + 42) / 84) * 112;
+
+      // Roads
+      mCtx.fillStyle = '#334155';
+      mCtx.fillRect(0, toMapZ(1.5), 112, 10);
+      mCtx.fillRect(toMapX(-3.5), toMapZ(-30), 10, 56);
+
+      // Landmarks
+      const drawDot = (x, z, col, size = 6) => {
+        mCtx.fillStyle = col;
+        mCtx.fillRect(toMapX(x) - size/2, toMapZ(z) - size/2, size, size);
+      };
+      drawDot(0, 22, '#22c55e', 9);     // First Ghar (Green)
+      drawDot(-24, -13, '#3b82f6', 9);  // College (Blue)
+      drawDot(24, -13, '#f97316', 9);   // Office (Orange)
+      drawDot(0, -27, '#ec4899', 9);    // Meet-up Park (Pink)
+      if (!isRidingCycle) drawDot(cycleGroup.position.x, cycleGroup.position.z, '#38bdf8', 5);
+
+      // Pulsing Yellow Mission Target
+      const curM = MISSIONS[missionStep];
+      if (curM && curM.target) {
+        mCtx.strokeStyle = '#facc15'; mCtx.lineWidth = 2;
+        mCtx.beginPath();
+        mCtx.arc(toMapX(curM.target.x), toMapZ(curM.target.z), 4 + Math.sin(Date.now() * 0.008) * 2, 0, Math.PI * 2);
+        mCtx.stroke();
+      }
+
+      // Player Arrow
+      const px = toMapX(camera.position.x), pz = toMapZ(camera.position.z);
+      mCtx.save(); mCtx.translate(px, pz); mCtx.rotate(-yaw);
+      mCtx.fillStyle = '#ffffff';
+      mCtx.beginPath(); mCtx.moveTo(0, -5); mCtx.lineTo(4, 4); mCtx.lineTo(-4, 4); mCtx.closePath(); mCtx.fill();
+      mCtx.restore();
+    }
 
     // --- MAIN ANIMATION LOOP ---
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.1);
+      const dt = Math.min(clock.getDelta(), 0.05);
 
-      if (!isModalOpen) {
-        // Keyboard support
-        let kx = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
-        let kz = (keys['KeyS'] ? 1 : 0) - (keys['KeyW'] ? 1 : 0);
-        const mx = moveX || kx;
-        const mz = moveZ || kz;
+      if (!isUIBlocking) {
+        const kx = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
+        const kz = (keys['KeyS'] ? 1 : 0) - (keys['KeyW'] ? 1 : 0);
+        const mx = moveX || kx, mz = moveZ || kz;
 
-        // Move relative to camera look direction
-        const speed = 4.2 * dt;
-        const forwardX = -Math.sin(yaw);
-        const forwardZ = -Math.cos(yaw);
-        const rightX = Math.cos(yaw);
-        const rightZ = -Math.sin(yaw);
+        const speed = (isRidingCycle ? 11.5 : 4.8) * dt;
+        const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+        const rx = Math.cos(yaw), rz = -Math.sin(yaw);
 
-        camera.position.x += (rightX * mx - forwardX * mz) * speed;
-        camera.position.z += (rightZ * mx - forwardZ * mz) * speed;
+        camera.position.x = Math.max(-40, Math.min(40, camera.position.x + (rx * mx - fx * mz) * speed));
+        camera.position.z = Math.max(-36, Math.min(26.5, camera.position.z + (rz * mx - fz * mz) * speed));
 
-        // Keep player inside house walls
-        camera.position.x = Math.max(-6.1, Math.min(6.1, camera.position.x));
-        camera.position.z = Math.max(-6.1, Math.min(6.1, camera.position.z));
-
-        // Apply Look Rotation
         camera.rotation.order = 'YXZ';
         camera.rotation.y = yaw;
         camera.rotation.x = pitch;
 
-        // Gentle RGB color pulse
-        rgbLight.color.setHSL((Date.now() * 0.0002) % 1, 0.85, 0.55);
-
-        // Slow Hunger/Energy drain
-        hunger = Math.max(0, hunger - dt * 0.35);
-        energy = Math.max(0, energy - dt * 0.2);
-
-        // Check nearest interactable
+        // Nearest Interactable Check
         let found = null;
         for (let item of interactables) {
+          if (item.id === 'cycle' && isRidingCycle) continue;
           const d = Math.hypot(camera.position.x - item.pos.x, camera.position.z - item.pos.z);
           if (d < item.dist) { found = item; break; }
         }
@@ -624,6 +849,7 @@
         }
       }
 
+      drawMinimap();
       renderer.render(scene, camera);
     }
 
