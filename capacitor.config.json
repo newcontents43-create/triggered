@@ -1,0 +1,8 @@
+{
+  "appId": "com.ksgames.triggeredlife",
+  "appName": "Triggered Insaan 3D",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
