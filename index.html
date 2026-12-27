@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Triggered Insaan 3D Life Simulator - Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { overflow: hidden; background: #000; color: #fff; touch-action: none; }
+    #gameCanvas { display: block; width: 100vw; height: 100vh; }
+
+    /* Top HUD */
+    .hud {
+      position: fixed; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; z-index: 10; gap: 8px; flex-wrap: wrap;
+    }
+    .panel {
+      background: rgba(10, 14, 28, 0.8); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px;
+      padding: 8px 12px; font-size: 12px;
+    }
+    .stats-row { display: flex; gap: 12px; font-weight: 800; font-size: 13px; margin-bottom: 5px; }
+    .subs { color: #ff4d6d; }
+    .views { color: #08d9d6; }
+    .lvl { color: #ffd166; }
+
+    .bars { display: flex; gap: 8px; align-items: center; }
+    .bar-wrap { width: 70px; }
+    .bar-label { font-size: 10px; color: #cbd5e1; margin-bottom: 2px; }
+    .bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 100%; transition: width 0.2s; }
+    #hungerFill { background: #f59e0b; }
+    #energyFill { background: #10b981; }
+    #happyFill { background: #ec4899; }
+
+    /* Story / Toast Banner */
+    #toast {
+      position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92); border: 1px solid #08d9d6;
+      padding: 10px 16px; border-radius: 12px; font-size: 13px;
+      max-width: 88vw; text-align: center; z-index: 15;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5); transition: opacity 0.3s;
+    }
+
+    /* Mobile Controls */
+    #joystickZone {
+      position: fixed; bottom: 22px; left: 22px; width: 116px; height: 116px;
+      border-radius: 50%; background: rgba(255,255,255,0.12);
+      border: 2px solid rgba(255,255,255,0.28); z-index: 12;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #joystickKnob {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(8, 217, 214, 0.85); box-shadow: 0 0 12px rgba(8,217,214,0.6);
+      transform: translate(0px, 0px);
+    }
+
+    #interactBtn {
+      position: fixed; bottom: 38px; right: 24px; z-index: 12;
+      background: linear-gradient(135deg, #ff2e63, #ff6b35); color: #fff;
+      border: 2px solid #fff; padding: 14px 22px; border-radius: 999px;
+      font-weight: 900; font-size: 14px; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255,46,99,0.5); display: none;
+    }
+    #interactBtn:active { transform: scale(0.94); }
+
+    .look-hint {
+      position: fixed; bottom: 10px; right: 20px; font-size: 11px;
+      color: rgba(255,255,255,0.6); pointer-events: none; z-index: 10;
+    }
+
+    /* Laptop / YouTube Studio Modal */
+    .modal {
+      position: fixed; inset: 0; background: rgba(5, 8, 18, 0.88);
+      backdrop-filter: blur(8px); z-index: 30; display: none;
+      align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-card {
+      background: #14192d; border: 2px solid #ff2e63; border-radius: 16px;
+      width: 100%; max-width: 460px; padding: 18px; position: relative;
+      box-shadow: 0 0 30px rgba(255,46,99,0.35);
+    }
+    .modal-title { font-size: 18px; font-weight: 900; color: #ff4d6d; margin-bottom: 6px; }
+    .modal-sub { font-size: 12px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.4; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .action-btn {
+      background: #1e293b; border: 1px solid #08d9d6; color: #fff;
+      padding: 11px 10px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .action-btn:active { background: #08d9d6; color: #000; }
+    .live-box {
+      background: #0b0f1e; border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px; padding: 10px; height: 110px; overflow-y: auto;
+      font-size: 12px; margin-bottom: 12px; display: none;
+    }
+    .chat-line { margin-bottom: 4px; }
+    .chat-user { color: #08d9d6; font-weight: 700; }
+    .close-btn {
+      width: 100%; background: #ef233c; color: #fff; border: none;
+      padding: 10px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+
+    /* Start Overlay */
+    #startOverlay {
+      position: fixed; inset: 0; background: radial-gradient(circle at center, #1e1b4b, #090d16);
+      z-index: 40; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center; padding: 20px;
+    }
+    #startOverlay h1 { font-size: 26px; color: #ff2e63; margin-bottom: 10px; }
+    #startOverlay p { font-size: 13px; color: #e2e8f0; max-width: 420px; line-height: 1.5; margin-bottom: 20px; }
+    #playNowBtn {
+      background: linear-gradient(135deg, #ff2e63, #ff6b35); color: #fff; border: none;
+      padding: 14px 34px; border-radius: 999px; font-size: 16px; font-weight: 900;
+      box-shadow: 0 6px 20px rgba(255,46,99,0.5); cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Start Screen -->
+  <div id="startOverlay">
+    <h1>TRIGGERED INSAAN 3D LIFE</h1>
+    <p>
+      <strong>Level 1: 9-to-5 Job & First Video Struggle</strong><br><br>
+      अपने 3D घर में घूमें! लैपटॉप पर जाकर वीडियो अपलोड और लाइवस्ट्रीम करें, डाइनिंग टेबल पर खाना खाएं, और पापा (फोन चलाते हुए), मम्मी व फुकरा इंसान से बात करें!
+    </p>
+    <button id="playNowBtn">3D घर में एंट्री करें (PLAY)</button>
+  </div>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="panel">
+      <div class="stats-row">
+        <span class="lvl" id="lvlText">Lvl 1: Job & Struggle</span>
+        <span class="subs" id="subsText">Subs: 0</span>
+        <span class="views" id="viewsText">Views: 0</span>
+      </div>
+      <div class="bars">
+        <div class="bar-wrap"><div class="bar-label">Hunger</div><div class="bar-bg"><div class="bar-fill" id="hungerFill"></div></div></div>
+        <div class="bar-wrap"><div class="bar-label">Energy</div><div class="bar-bg"><div class="bar-fill" id="energyFill"></div></div></div>
+        <div class="bar-wrap"><div class="bar-label">Happy</div><div class="bar-bg"><div class="bar-fill" id="happyFill"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Toast -->
+  <div id="toast">घर में स्वागत है! लैपटॉप, टेबल या फैमिली के पास जाएं।</div>
+
+  <!-- Mobile Controls -->
+  <div id="joystickZone"><div id="joystickKnob"></div></div>
+  <button id="interactBtn">INTERACT</button>
+  <div class="look-hint">दाईं स्क्रीन स्वाइप करें = चारों तरफ देखें</div>
+
+  <!-- Laptop YouTube Studio Modal -->
+  <div class="modal" id="laptopModal">
+    <div class="modal-card">
+      <div class="modal-title">YouTube Studio & Live Insaan PC</div>
+      <div class="modal-sub" id="laptopHint">वीडियो का टॉपिक चुनें या लाइवस्ट्रीम शुरू करें (Energy -20, Hunger -15)</div>
+      <div class="btn-grid">
+        <button class="action-btn" onclick="uploadVideo('Clean Roast Video')">Roast Video</button>
+        <button class="action-btn" onclick="uploadVideo('Childhood Storytime')">Storytime</button>
+        <button class="action-btn" onclick="uploadVideo('Minecraft / Horror Gaming')">Gaming Video</button>
+        <button class="action-btn" onclick="startLivestream()">Start Livestream</button>
+      </div>
+      <div class="live-box" id="liveChatBox"></div>
+      <button class="close-btn" onclick="closeLaptop()">लैपटॉप बंद करें</button>
+    </div>
+  </div>
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // --- GAME STATE ---
+    let level = 1;
+    let subs = 0;
+    let views = 0;
+    let hunger = 90;
+    let energy = 95;
+    let happiness = 60;
+    let isModalOpen = false;
+    let currentTarget = null;
+    let liveInterval = null;
+
+    // --- THREE.JS SETUP ---
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111625);
+
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(0, 1.65, 5.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // Smooth on budget phones
+    document.body.appendChild(renderer.domElement);
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambientLight);
+
+    const ceilingLight = new THREE.PointLight(0xfff5e4, 0.9, 20);
+    ceilingLight.position.set(0, 3.8, 0);
+    scene.add(ceilingLight);
+
+    const rgbLight = new THREE.PointLight(0xff2e63, 0.8, 8);
+    rgbLight.position.set(-4.5, 2.2, -4.5);
+    scene.add(rgbLight);
+
+    // Helper: Create Floating Text Label Sprite
+    function makeLabel(text, bgColor = '#0f172a') {
+      const c = document.createElement('canvas');
+      c.width = 320; c.height = 72;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, 320, 72);
+      ctx.strokeStyle = '#08d9d6';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, 316, 68);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, 160, 45);
+      const tex = new THREE.CanvasTexture(c);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
+      sp.scale.set(1.9, 0.45, 1);
+      return sp;
+    }
+
+    // --- 3D HOUSE INTERIOR ---
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 14),
+      new THREE.MeshStandardMaterial({ color: 0x3b332b, roughness: 0.8 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    const ceiling = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 14),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
+    );
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.y = 4.2;
+    scene.add(ceiling);
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xd6cfc7 });
+    function addWall(w, h, x, y, z, ry = 0) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.25), wallMat);
+      m.position.set(x, y, z);
+      m.rotation.y = ry;
+      scene.add(m);
+    }
+    addWall(14, 4.2, 0, 2.1, -7, 0);
+    addWall(14, 4.2, 0, 2.1, 7, 0);
+    addWall(14, 4.2, -7, 2.1, 0, Math.PI / 2);
+    addWall(14, 4.2, 7, 2.1, 0, Math.PI / 2);
+
+    // --- 1. LAPTOP & GAMING DESK (Back-Left) ---
+    const deskGroup = new THREE.Group();
+    deskGroup.position.set(-4.6, 0, -5.2);
+    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 1.2), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    deskTop.position.y = 0.9;
+    deskGroup.add(deskTop);
+    // Laptop Base & Glowing Screen
+    const lapBase = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.05, 0.45), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+    lapBase.position.set(0, 0.98, 0.1);
+    deskGroup.add(lapBase);
+    const lapScreen = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.04), new THREE.MeshStandardMaterial({ color: 0x08d9d6, emissive: 0x08d9d6, emissiveIntensity: 0.5 }));
+    lapScreen.position.set(0, 1.22, -0.12);
+    deskGroup.add(lapScreen);
+    // RGB Strip
+    const rgbStrip = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.06, 0.06), new THREE.MeshBasicMaterial({ color: 0xff2e63 }));
+    rgbStrip.position.set(0, 0.96, -0.58);
+    deskGroup.add(rgbStrip);
+    const deskLbl = makeLabel('Laptop / Studio', '#881337');
+    deskLbl.position.set(0, 2.1, 0);
+    deskGroup.add(deskLbl);
+    scene.add(deskGroup);
+
+    // --- PLAY BUTTONS ON WALL (Unlockable!) ---
+    const silverBtn = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.06), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.2 }));
+    silverBtn.position.set(-5.3, 2.4, -6.82); silverBtn.visible = false; scene.add(silverBtn);
+
+    const goldBtn = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.06), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.2 }));
+    goldBtn.position.set(-4.5, 2.4, -6.82); goldBtn.visible = false; scene.add(goldBtn);
+
+    const diamondBtn = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.08), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 }));
+    diamondBtn.position.set(-3.7, 2.4, -6.82); diamondBtn.visible = false; scene.add(diamondBtn);
+
+    // --- 2. DINING TABLE & FOOD (Back-Right) ---
+    const diningGroup = new THREE.Group();
+    diningGroup.position.set(4.5, 0, -4.5);
+    const dTable = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 1.5), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+    dTable.position.y = 0.85; diningGroup.add(dTable);
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.25, 0.05, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    plate.position.set(0, 0.94, 0); diningGroup.add(plate);
+    const food = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+    food.position.set(0, 1.02, 0); diningGroup.add(food);
+    const dLbl = makeLabel('Khana Khao', '#7c2d12');
+    dLbl.position.set(0, 1.9, 0); diningGroup.add(dLbl);
+    scene.add(diningGroup);
+
+    // --- 3. SOFA + PAPA WITH PHONE (Left-Center) ---
+    const sofa = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 3.2), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
+    sofa.position.set(-5.4, 0.35, 1.5); scene.add(sofa);
+
+    // Helper: Build Simple 3D Human Character
+    function createCharacter(shirtColor, pantsColor, labelText, sitting = false, hasPhone = false) {
+      const g = new THREE.Group();
+      const bodyY = sitting ? 0.85 : 1.05;
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.32), new THREE.MeshStandardMaterial({ color: shirtColor }));
+      torso.position.y = bodyY; g.add(torso);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf1c27d }));
+      head.position.y = bodyY + 0.58; g.add(head);
+
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.48, sitting ? 0.45 : 0.7, 0.35), new THREE.MeshStandardMaterial({ color: pantsColor }));
+      legs.position.set(0, sitting ? 0.4 : 0.35, sitting ? 0.2 : 0); g.add(legs);
+
+      if (hasPhone) {
+        const phone = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.03), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        phone.position.set(0.18, bodyY + 0.15, 0.32);
+        phone.rotation.x = -0.5;
+        g.add(phone);
+      }
+
+      const lbl = makeLabel(labelText);
+      lbl.position.y = bodyY + 1.15;
+      g.add(lbl);
+      return g;
+    }
+
+    // Papa sitting on Sofa using Phone
+    const papaNPC = createCharacter(0x0f766e, 0x1e293b, 'Papa (Phone)', true, true);
+    papaNPC.position.set(-5.2, 0.15, 1.5);
+    papaNPC.rotation.y = Math.PI / 2;
+    scene.add(papaNPC);
+
+    // Mummy (Dimple Aunty) near Dining Area
+    const mummyNPC = createCharacter(0xdb2777, 0x831843, 'Dimple Aunty', false, false);
+    mummyNPC.position.set(4.5, 0, -2.6);
+    mummyNPC.rotation.y = Math.PI;
+    scene.add(mummyNPC);
+
+    // Fukra Insaan in Living Room
+    const fukraNPC = createCharacter(0x2563eb, 0x0f172a, 'Fukra Insaan', false, false);
+    fukraNPC.position.set(3.2, 0, 2.2);
+    fukraNPC.rotation.y = -Math.PI / 2;
+    scene.add(fukraNPC);
+
+    // Interactable Points List
+    const interactables = [
+      { id: 'laptop', pos: new THREE.Vector3(-4.6, 0, -5.2), label: 'USE LAPTOP / LIVE', dist: 2.8 },
+      { id: 'food', pos: new THREE.Vector3(4.5, 0, -4.5), label: 'KHANA KHAO (+Hunger)', dist: 2.6 },
+      { id: 'papa', pos: papaNPC.position, label: 'PAPA SE BAAT KARO', dist: 2.5 },
+      { id: 'mummy', pos: mummyNPC.position, label: 'MUMMY SE BAAT KARO', dist: 2.5 },
+      { id: 'fukra', pos: fukraNPC.position, label: 'FUKRA COLLAB / TALK', dist: 2.5 }
+    ];
+
+    // --- CONTROLS (Mobile Joystick + Touch Look) ---
+    let moveX = 0, moveZ = 0;
+    let yaw = 0, pitch = 0;
+
+    const joyZone = document.getElementById('joystickZone');
+    const joyKnob = document.getElementById('joystickKnob');
+    let joyTouchId = null;
+
+    joyZone.addEventListener('touchstart', (e) => {
+      e.stopPropagation();
+      joyTouchId = e.changedTouches[0].identifier;
+    });
+    joyZone.addEventListener('touchmove', (e) => {
+      e.stopPropagation();
+      for (let t of e.changedTouches) {
+        if (t.identifier === joyTouchId) {
+          const rect = joyZone.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          let dx = t.clientX - cx;
+          let dy = t.clientY - cy;
+          const maxR = 38;
+          const d = Math.hypot(dx, dy);
+          if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+          joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+          moveX = dx / maxR;
+          moveZ = dy / maxR;
+        }
+      }
+    });
+    joyZone.addEventListener('touchend', () => {
+      joyTouchId = null; moveX = 0; moveZ = 0;
+      joyKnob.style.transform = 'translate(0px, 0px)';
+    });
+
+    // Swipe anywhere else to look around
+    let lookTouchId = null, lastX = 0, lastY = 0;
+    window.addEventListener('touchstart', (e) => {
+      if (isModalOpen) return;
+      for (let t of e.changedTouches) {
+        if (t.clientX > window.innerWidth * 0.35 && lookTouchId === null) {
+          lookTouchId = t.identifier; lastX = t.clientX; lastY = t.clientY;
+        }
+      }
+    });
+    window.addEventListener('touchmove', (e) => {
+      if (isModalOpen) return;
+      for (let t of e.changedTouches) {
+        if (t.identifier === lookTouchId) {
+          yaw -= (t.clientX - lastX) * 0.0055;
+          pitch = Math.max(-0.6, Math.min(0.6, pitch - (t.clientY - lastY) * 0.004));
+          lastX = t.clientX; lastY = t.clientY;
+        }
+      }
+    });
+    window.addEventListener('touchend', (e) => {
+      for (let t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null;
+    });
+
+    // Keyboard fallback (if tested on Laptop)
+    const keys = {};
+    window.addEventListener('keydown', e => keys[e.code] = true);
+    window.addEventListener('keyup', e => keys[e.code] = false);
+
+    // --- UI & GAMEPLAY FUNCTIONS ---
+    const toastEl = document.getElementById('toast');
+    const interactBtn = document.getElementById('interactBtn');
+    const laptopModal = document.getElementById('laptopModal');
+    const liveChatBox = document.getElementById('liveChatBox');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.opacity = '1';
+    }
+
+    function fmt(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(2) + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+      return n.toString();
+    }
+
+    function updateHUD() {
+      const lvlNames = [
+        'Lvl 1: Job & Struggle',
+        'Lvl 2: First Viral Roast',
+        'Lvl 3: Silver Era (100K+)',
+        'Lvl 4: Gold & Live Insaan (1M+)',
+        'Lvl 5: Diamond Legend (10M+)'
+      ];
+      document.getElementById('lvlText').textContent = lvlNames[Math.min(level - 1, 4)];
+      document.getElementById('subsText').textContent = 'Subs: ' + fmt(subs);
+      document.getElementById('viewsText').textContent = 'Views: ' + fmt(views);
+      document.getElementById('hungerFill').style.width = hunger + '%';
+      document.getElementById('energyFill').style.width = energy + '%';
+      document.getElementById('happyFill').style.width = happiness + '%';
+    }
+
+    function checkProgression() {
+      if (level === 1 && subs >= 1000) {
+        level = 2;
+        showToast('LEVEL 2 UNLOCKED! 9-to-5 जॉब छोड़ी और अब फुल-टाइम YouTube शुरू!');
+      } else if (level === 2 && subs >= 100000) {
+        level = 3; silverBtn.visible = true;
+        showToast('SILVER PLAY BUTTON UNLOCKED! दीवार पर अपना सिल्वर बटन देखो!');
+      } else if (level === 3 && subs >= 1000000) {
+        level = 4; goldBtn.visible = true;
+        showToast('GOLD PLAY BUTTON UNLOCKED! 1 Million पूरा हुआ!');
+      } else if (level === 4 && subs >= 10000000) {
+        level = 5; diamondBtn.visible = true;
+        showToast('DIAMOND PLAY BUTTON! 10M+ Legend Status हासिल हो गया!');
+      }
+    }
+
+    window.uploadVideo = function(topic) {
+      if (energy < 20 || hunger < 15) {
+        showToast('बहुत थक गए हो या भूख लगी है! पहले डाइनिंग टेबल पर खाना खाओ।');
+        closeLaptop();
+        return;
+      }
+      energy = Math.max(0, energy - 20);
+      hunger = Math.max(0, hunger - 15);
+
+      let v = 0, s = 0;
+      if (level === 1) {
+        v = Math.floor(200 + Math.random() * 500);
+        s = Math.floor(150 + Math.random() * 350);
+        showToast(`"${topic}" अपलोड हुआ! अभी सिर्फ ${v} views आए... संघर्ष जारी रखो!`);
+      } else if (level === 2) {
+        v = Math.floor(40000 + Math.random() * 90000);
+        s = Math.floor(25000 + Math.random() * 45000);
+        happiness = Math.min(100, happiness + 15);
+        showToast(`VIRAL! "${topic}" पर ${fmt(v)} views! लोग आपकी कॉमेडी के फैन हो रहे हैं!`);
+      } else {
+        v = Math.floor(1200000 + Math.random() * 3000000);
+        s = Math.floor(600000 + Math.random() * 1800000);
+        happiness = Math.min(100, happiness + 25);
+        showToast(`TRENDING #1! ${fmt(v)} views! Triggered Insaan बहुत खुश हैं!`);
+      }
+      views += v; subs += s;
+      checkProgression();
+      updateHUD();
+      closeLaptop();
+    };
+
+    window.startLivestream = function() {
+      if (energy < 25) { showToast('Livestream के लिए कम से कम 25% Energy चाहिए!'); return; }
+      energy = Math.max(0, energy - 25);
+      liveChatBox.style.display = 'block';
+      liveChatBox.innerHTML = '<div class="chat-line"><span class="chat-user">System:</span> LIVE INSAAN स्ट्रीम शुरू हो गई!</div>';
+
+      const msgs = [
+        ['Rohan:', 'Nischay bhaiya OP in the chat!'],
+        ['Ananya:', 'Bhaiya Minecraft khelo please!'],
+        ['Kishu:', 'Big fan bhaiya, aapki journey inspiring hai!'],
+        ['GamerBoy:', 'Superchat! Fukra bhai ko bulao!'],
+        ['Priya:', 'Hahaha best comedy ever!']
+      ];
+      let count = 0;
+      clearInterval(liveInterval);
+      liveInterval = setInterval(() => {
+        const m = msgs[Math.floor(Math.random() * msgs.length)];
+        liveChatBox.innerHTML += `<div class="chat-line"><span class="chat-user">${m[0]}</span> ${m[1]}</div>`;
+        liveChatBox.scrollTop = liveChatBox.scrollHeight;
+        views += level * 18000;
+        subs += level * 6000;
+        happiness = Math.min(100, happiness + 4);
+        checkProgression();
+        updateHUD();
+        count++;
+        if (count >= 6) {
+          clearInterval(liveInterval);
+          showToast('Livestream सुपरहिट रही! ढेर सारे नए सब्सक्राइबर्स मिले!');
+        }
+      }, 650);
+    };
+
+    window.closeLaptop = function() {
+      clearInterval(liveInterval);
+      liveChatBox.style.display = 'none';
+      laptopModal.style.display = 'none';
+      isModalOpen = false;
+    };
+
+    interactBtn.addEventListener('click', () => {
+      if (!currentTarget) return;
+      if (currentTarget.id === 'laptop') {
+        isModalOpen = true;
+        laptopModal.style.display = 'flex';
+      } else if (currentTarget.id === 'food') {
+        hunger = 100; energy = Math.min(100, energy + 40); happiness = Math.min(100, happiness + 10);
+        showToast('मम्मी के हाथ का गरमा-गरम खाना खा लिया! Hunger 100% और Energy फुल!');
+        updateHUD();
+      } else if (currentTarget.id === 'papa') {
+        happiness = Math.min(100, happiness + 12);
+        showToast(level === 1
+          ? 'पापा (फोन चलाते हुए): "बेटा जॉब के साथ-साथ ये यूट्यूब संभाल लोगे ना?"'
+          : 'पापा (फोन चलाते हुए): "शाबाश बेटा! अभी तुम्हारी वीडियो देख रहा था, बहुत बढ़िया!"');
+        updateHUD();
+      } else if (currentTarget.id === 'mummy') {
+        happiness = Math.min(100, happiness + 15); energy = Math.min(100, energy + 15);
+        showToast('Dimple Aunty: "निश्चय, बहुत देर से एडिटिंग कर रहा है! पहले टेबल पर जाकर खाना खा ले।"');
+        updateHUD();
+      } else if (currentTarget.id === 'fukra') {
+        views += level * 25000; subs += level * 5000; happiness = Math.min(100, happiness + 15);
+        showToast('Fukra Insaan: "भाई एक मस्त Collab चैलेंज करते हैं!" (+Bonus Views & Subs!)');
+        checkProgression(); updateHUD();
+      }
+    });
+
+    document.getElementById('playNowBtn').addEventListener('click', () => {
+      document.getElementById('startOverlay').style.display = 'none';
+      updateHUD();
+    });
+
+    // --- MAIN ANIMATION LOOP ---
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.1);
+
+      if (!isModalOpen) {
+        // Keyboard support
+        let kx = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
+        let kz = (keys['KeyS'] ? 1 : 0) - (keys['KeyW'] ? 1 : 0);
+        const mx = moveX || kx;
+        const mz = moveZ || kz;
+
+        // Move relative to camera look direction
+        const speed = 4.2 * dt;
+        const forwardX = -Math.sin(yaw);
+        const forwardZ = -Math.cos(yaw);
+        const rightX = Math.cos(yaw);
+        const rightZ = -Math.sin(yaw);
+
+        camera.position.x += (rightX * mx - forwardX * mz) * speed;
+        camera.position.z += (rightZ * mx - forwardZ * mz) * speed;
+
+        // Keep player inside house walls
+        camera.position.x = Math.max(-6.1, Math.min(6.1, camera.position.x));
+        camera.position.z = Math.max(-6.1, Math.min(6.1, camera.position.z));
+
+        // Apply Look Rotation
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
+
+        // Gentle RGB color pulse
+        rgbLight.color.setHSL((Date.now() * 0.0002) % 1, 0.85, 0.55);
+
+        // Slow Hunger/Energy drain
+        hunger = Math.max(0, hunger - dt * 0.35);
+        energy = Math.max(0, energy - dt * 0.2);
+
+        // Check nearest interactable
+        let found = null;
+        for (let item of interactables) {
+          const d = Math.hypot(camera.position.x - item.pos.x, camera.position.z - item.pos.z);
+          if (d < item.dist) { found = item; break; }
+        }
+        currentTarget = found;
+        if (found) {
+          interactBtn.style.display = 'block';
+          interactBtn.textContent = found.label;
+        } else {
+          interactBtn.style.display = 'none';
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
